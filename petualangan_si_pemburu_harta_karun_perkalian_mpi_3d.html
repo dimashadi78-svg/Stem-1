@@ -1,0 +1,3708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Si Pemburu Harta Karun Perkalian — MPI 3D Matematika Kelas VII SMP</title>
+
+  <!-- Google Fonts: Fredoka (Heading/Game UI) & Nunito (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 CDN (WebGL 3D Engine) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      background: #0ea5e9;
+      color: #1e293b;
+      user-select: none;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Fullscreen 3D Canvas */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* UI Overlay Layer */
+    #ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pointer-auto {
+      pointer-events: auto;
+    }
+
+    /* 3D Cartoon Adventure Glass / Parchment Cards */
+    .adventure-panel {
+      background: rgba(255, 251, 235, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 3px solid #d97706;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 1.5rem;
+    }
+
+    .wood-bar {
+      background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(254, 243, 199, 0.35);
+    }
+
+    /* 3D Game Buttons */
+    .btn-3d {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 2px solid #fef08a;
+      box-shadow: 0 5px 0 #b45309, 0 8px 20px rgba(180, 83, 9, 0.4);
+    }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-gold:active:not(:disabled) { box-shadow: 0 1px 0 #b45309, 0 3px 8px rgba(180, 83, 9, 0.35); }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border: 2px solid #a7f3d0;
+      box-shadow: 0 5px 0 #065f46, 0 8px 18px rgba(5, 150, 105, 0.35);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #065f46; }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 2px solid #bae6fd;
+      box-shadow: 0 5px 0 #075985, 0 8px 18px rgba(2, 132, 199, 0.35);
+    }
+    .btn-sky:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-sky:active:not(:disabled) { box-shadow: 0 1px 0 #075985; }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      color: #fef3c7;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 5px 0 #451a03, 0 8px 16px rgba(69, 26, 3, 0.35);
+    }
+    .btn-wood:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-wood:active:not(:disabled) { box-shadow: 0 1px 0 #451a03; }
+
+    .btn-rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 2px solid #fecdd3;
+      box-shadow: 0 5px 0 #9f1239;
+    }
+    .btn-rose:active:not(:disabled) { box-shadow: 0 1px 0 #9f1239; }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Custom Scrollbar for panels */
+    .custom-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d97706 rgba(254, 243, 199, 0.5);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(254, 243, 199, 0.5);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #d97706;
+      border-radius: 999px;
+    }
+
+    /* Floating Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+    }
+    .pulse-gold {
+      animation: pulseGlow 2s infinite;
+    }
+
+    /* Interactive Range Sliders */
+    input[type="range"] {
+      accent-color: #d97706;
+      cursor: pointer;
+    }
+
+    /* Tooltip for 3D Hover */
+    #hover-tooltip {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      display: none;
+      transform: translate(-50%, -135%);
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: min(92vw, 440px);
+    }
+
+    /* Confetti Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 90;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL World Container -->
+  <div id="canvas-container" aria-label="Dunia 3D Pulau Harta Karun"></div>
+
+  <!-- Confetti FX Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 3D Beacon Hover Tooltip -->
+  <div id="hover-tooltip" class="wood-bar text-amber-100 px-3 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap shadow-lg">
+    Misi
+  </div>
+
+  <!-- Toast Notifications (Pengganti alert) -->
+  <div id="toast-container"></div>
+
+  <!-- Main UI Overlay Layer -->
+  <div id="ui-layer">
+
+    <!-- ==================== 1. OPENING SCREEN ==================== -->
+    <section id="screen-opening" class="screen active w-full h-full flex-col justify-between items-center p-4 sm:p-6 md:p-8">
+      <!-- Top Badge -->
+      <div class="pointer-auto mt-2 flex items-center gap-2 wood-bar px-4 py-1.5 rounded-full text-amber-100 text-xs sm:text-sm font-bold shadow-lg">
+        <span>🧭</span>
+        <span>MEDIA PEMBELAJARAN 3D INTERAKTIF • MATEMATIKA KELAS VII SMP</span>
+      </div>
+
+      <!-- Center Title & CTA -->
+      <div class="pointer-auto flex flex-col items-center text-center max-w-2xl my-auto">
+        <div class="animate-float mb-3 inline-flex items-center gap-2 bg-amber-400/95 text-amber-950 font-display font-bold px-4 py-1 rounded-full border-2 border-yellow-200 shadow-md text-sm">
+          <span>🏝️</span> Pulau Misterius Bilangan Bulat
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl md:text-6xl font-bold text-white leading-tight drop-shadow-[0_5px_0_rgba(120,53,15,0.95)]" style="-webkit-text-stroke: 1.5px #78350f;">
+          Petualangan Si Pemburu Harta Karun Perkalian
+        </h1>
+
+        <p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg font-bold text-amber-950 bg-amber-50/90 backdrop-blur-md px-5 py-2.5 rounded-2xl border-2 border-amber-400 shadow-lg max-w-xl">
+          Jelajahi pulau 3D, pecahkan 5 misi perkalian bilangan bulat, kumpulkan 5 kunci emas, dan buka peti harta karun legendaris!
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <button id="btn-start-adventure" class="btn-3d btn-gold px-7 py-3.5 rounded-2xl text-lg sm:text-xl pulse-gold">
+            <span>⚔️</span> MULAI PETUALANGAN
+          </button>
+          <button id="btn-open-guide" class="btn-3d btn-sky px-5 py-3.5 rounded-2xl text-base sm:text-lg">
+            <span>📜</span> PETUNJUK
+          </button>
+          <button id="btn-open-profile" class="btn-3d btn-wood px-5 py-3.5 rounded-2xl text-base sm:text-lg">
+            <span>🎒</span> PROFIL
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Hint -->
+      <div class="pointer-auto mb-1 flex items-center gap-3 bg-slate-900/60 backdrop-blur-md text-amber-100 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border border-amber-400/40">
+        <span>🔊 Audio Efek Aktif</span>
+        <button id="btn-mute-opening" class="underline text-amber-300 hover:text-white font-bold">Matikan Suara</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ADVENTURE MAP SCREEN ==================== -->
+    <section id="screen-map" class="screen w-full h-full flex-col justify-between p-3 sm:p-4">
+      <!-- Top HUD -->
+      <header class="pointer-auto w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 wood-bar px-3 sm:px-5 py-2.5 rounded-2xl text-amber-50">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <button id="btn-hud-profile" class="flex items-center gap-2 bg-amber-950/60 hover:bg-amber-900/80 border border-amber-400/60 px-3 py-1 rounded-xl transition cursor-pointer" title="Edit Profil Pemburu">
+            <span class="text-lg">🤠</span>
+            <div class="leading-tight text-left">
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Pemburu</div>
+              <div id="hud-player-name" class="font-display font-bold text-xs sm:text-sm text-white max-w-[110px] truncate">Pemburu Muda</div>
+            </div>
+          </button>
+
+          <div class="flex items-center gap-1.5 bg-amber-950/60 border border-amber-400/60 px-3 py-1 rounded-xl">
+            <span class="text-lg">🪙</span>
+            <div class="leading-tight">
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Poin</div>
+              <div id="hud-points" class="font-display font-bold text-sm sm:text-base text-yellow-300">0</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-amber-950/60 border border-amber-400/60 px-3 py-1 rounded-xl">
+            <span class="text-lg">🗝️</span>
+            <div class="leading-tight">
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Kunci</div>
+              <div id="hud-keys" class="font-display font-bold text-sm sm:text-base text-emerald-300">0 / 5</div>
+            </div>
+          </div>
+
+          <button id="btn-open-badges" class="flex items-center gap-1.5 bg-amber-950/60 hover:bg-amber-900/80 border border-amber-400/60 px-3 py-1 rounded-xl transition cursor-pointer" title="Lihat Lencana">
+            <span class="text-lg">🏅</span>
+            <div class="leading-tight text-left">
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Lencana</div>
+              <div id="hud-badges" class="font-display font-bold text-sm sm:text-base text-sky-300">0 / 5</div>
+            </div>
+          </button>
+
+          <!-- Progress Bar -->
+          <div class="hidden md:flex flex-col justify-center bg-amber-950/60 border border-amber-400/50 px-3 py-1 rounded-xl min-w-[130px]">
+            <div class="flex justify-between text-[10px] font-bold text-amber-200 mb-1">
+              <span>PROGRES</span>
+              <span id="hud-progress-pct">0%</span>
+            </div>
+            <div class="w-full h-2 bg-amber-950 rounded-full overflow-hidden border border-amber-500/40">
+              <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-yellow-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="btn-map-sound" class="btn-3d btn-wood px-3 py-2 rounded-xl text-xs sm:text-sm" title="Aktifkan/Matikan Suara">
+            <span id="icon-sound">🔊</span>
+          </button>
+          <button id="btn-map-profile" class="btn-3d btn-wood px-3 py-2 rounded-xl text-xs sm:text-sm">
+            <span>🎒</span> <span class="hidden sm:inline">Profil</span>
+          </button>
+          <button id="btn-map-guide" class="btn-3d btn-sky px-3 py-2 rounded-xl text-xs sm:text-sm">
+            <span>📜</span> <span class="hidden sm:inline">Petunjuk</span>
+          </button>
+          <button id="btn-map-home" class="btn-3d btn-gold px-3 py-2 rounded-xl text-xs sm:text-sm">
+            <span>🏠</span> <span class="hidden sm:inline">Beranda</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Middle Hint for 3D Interaction -->
+      <div class="pointer-none flex justify-center my-auto">
+        <div class="bg-slate-900/55 backdrop-blur-sm text-amber-100 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-amber-300/40 shadow">
+          👆 Geser layar untuk memutar pulau 3D • Klik penanda 3D atau kartu misi di bawah
+        </div>
+      </div>
+
+      <!-- Bottom Mission Cards Dock -->
+      <footer class="pointer-auto w-full max-w-6xl mx-auto adventure-panel p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-bold text-amber-950 flex items-center gap-2">
+              <span>🗺️</span> Peta Petualangan Pulau Perkalian
+            </h2>
+            <p class="text-xs text-amber-800 font-semibold">Selesaikan 5 misi secara berurutan untuk membuka Evaluasi Akhir & Peti Harta Karun!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-open-evaluation" class="btn-3d btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm" disabled>
+              <span>🏆</span> EVALUASI AKHIR
+            </button>
+            <button id="btn-goto-treasure" class="btn-3d btn-emerald px-4 py-2 rounded-xl text-xs sm:text-sm hidden">
+              <span>💎</span> PETI HARTA KARUN
+            </button>
+          </div>
+        </div>
+
+        <div id="mission-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
+          <!-- Mission cards rendered dynamically by JS -->
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 3. MISSION SCREEN ==================== -->
+    <section id="screen-mission" class="screen w-full h-full flex-col justify-between p-3 sm:p-5">
+      <!-- Mission Header -->
+      <div class="pointer-auto w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 wood-bar px-4 py-2.5 rounded-2xl text-amber-50">
+        <div class="flex items-center gap-3">
+          <button id="btn-mission-back" class="btn-3d btn-gold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+            ← Kembali ke Peta
+          </button>
+          <div>
+            <div id="mission-badge-label" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">MISI 1 • PANTAI AWAL</div>
+            <h2 id="mission-title" class="font-display text-base sm:text-xl font-bold text-white leading-tight">Judul Misi</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold bg-amber-950/60 px-3 py-1.5 rounded-xl border border-amber-400/50">
+          <span>🪙 <span id="mission-hud-points">0</span></span>
+          <span>•</span>
+          <span>🗝️ <span id="mission-hud-keys">0/5</span></span>
+        </div>
+      </div>
+
+      <!-- Mission Main Panel -->
+      <div class="pointer-auto w-full max-w-4xl mx-auto my-2 sm:my-3 flex-1 min-h-0 flex flex-col adventure-panel overflow-hidden">
+        <!-- Stepper Tabs -->
+        <div id="mission-stepper" class="grid grid-cols-4 gap-1 sm:gap-2 p-2.5 sm:p-3 bg-amber-100/90 border-b-2 border-amber-300 text-xs sm:text-sm font-display font-bold">
+          <button data-step="0" class="step-tab py-2 px-2 rounded-xl transition text-center">1. Pengantar</button>
+          <button data-step="1" class="step-tab py-2 px-2 rounded-xl transition text-center">2. Materi & Simulasi</button>
+          <button data-step="2" class="step-tab py-2 px-2 rounded-xl transition text-center">3. Tantangan</button>
+          <button data-step="3" class="step-tab py-2 px-2 rounded-xl transition text-center">4. Klaim Kunci</button>
+        </div>
+
+        <!-- Dynamic Mission Body -->
+        <div id="mission-body" class="flex-1 custom-scroll p-4 sm:p-6">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Mission Footer Navigation -->
+        <div id="mission-footer" class="p-3 sm:p-4 bg-amber-100/80 border-t-2 border-amber-300 flex items-center justify-between gap-2">
+          <button id="btn-step-prev" class="btn-3d btn-wood px-4 py-2 rounded-xl text-sm">← Sebelumnya</button>
+          <div id="mission-step-hint" class="text-xs sm:text-sm font-bold text-amber-900 hidden sm:block">Selesaikan tahap ini untuk melanjutkan!</div>
+          <button id="btn-step-next" class="btn-3d btn-emerald px-5 py-2 rounded-xl text-sm">Lanjut →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FINAL EVALUATION SCREEN ==================== -->
+    <section id="screen-evaluation" class="screen w-full h-full flex-col justify-between p-3 sm:p-5">
+      <div class="pointer-auto w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 wood-bar px-4 py-2.5 rounded-2xl text-amber-50">
+        <div class="flex items-center gap-3">
+          <button id="btn-eval-back" class="btn-3d btn-gold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+            ← Kembali ke Peta
+          </button>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">UJIAN SANG PEMBURU HARTA KARUN</div>
+            <h2 class="font-display text-base sm:text-xl font-bold text-white">Evaluasi Akhir Perkalian Bilangan Bulat</h2>
+          </div>
+        </div>
+        <div class="text-xs sm:text-sm font-bold bg-amber-950/60 px-3 py-1.5 rounded-xl border border-amber-400/50">
+          8 Soal Komprehensif
+        </div>
+      </div>
+
+      <div class="pointer-auto w-full max-w-4xl mx-auto my-2 sm:my-3 flex-1 min-h-0 flex flex-col adventure-panel overflow-hidden">
+        <div id="eval-body" class="flex-1 custom-scroll p-4 sm:p-6">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. TREASURE FOUND SCREEN ==================== -->
+    <section id="screen-treasure" class="screen w-full h-full flex-col justify-end items-center p-3 sm:p-6">
+      <!-- Top Floating Banner (keeps 3D Chest clearly visible in center!) -->
+      <div id="treasure-banner" class="pointer-auto fixed top-4 left-1/2 -translate-x-1/2 wood-bar px-5 py-2 rounded-full text-amber-100 font-display font-bold text-base sm:text-xl shadow-2xl border-2 border-yellow-300 flex items-center gap-2 whitespace-nowrap">
+        <span>🗝️</span> PETI HARTA KARUN SIAP DIBUKA! <span>🗝️</span>
+      </div>
+
+      <!-- Stage A: Pre-open Trigger Panel -->
+      <div id="treasure-preopen-panel" class="pointer-auto w-full max-w-xl adventure-panel p-5 sm:p-6 text-center mb-2">
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-950">
+          Semua 5 Kunci & Evaluasi Telah Ditaklukkan!
+        </h2>
+        <p class="mt-1 text-sm font-bold text-amber-800">
+          Klik tombol emas di bawah ini untuk memutar kunci dan membuka Peti Harta Karun 3D di puncak pulau!
+        </p>
+        <div class="mt-4 flex flex-wrap justify-center gap-3">
+          <button id="btn-unlock-chest-3d" class="btn-3d btn-gold px-7 py-3.5 rounded-2xl text-lg pulse-gold">
+            💎 BUKA PETI HARTA KARUN!
+          </button>
+          <button id="btn-treasure-back-early" class="btn-3d btn-sky px-5 py-3.5 rounded-2xl text-sm">
+            🗺️ Kembali ke Peta
+          </button>
+        </div>
+      </div>
+
+      <!-- Stage B: Bottom Celebration Card (Shown after Chest opens) -->
+      <div id="treasure-celebration-panel" class="pointer-auto hidden w-full max-w-3xl adventure-panel p-4 sm:p-6 text-center max-h-[54vh] custom-scroll">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-950">
+          🎉 Selamat, <span id="treasure-player-name" class="text-amber-700">Pemburu Muda</span>!
+        </h2>
+        <p class="mt-1 text-sm sm:text-base font-bold text-amber-800">
+          Kamu telah menaklukkan seluruh tantangan Perkalian Bilangan Bulat dan membuka Peti Harta Karun Emas!
+        </p>
+
+        <!-- Stats Grid -->
+        <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
+          <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl p-2.5 sm:p-3">
+            <div class="text-xs font-bold text-amber-800 uppercase">Total Poin</div>
+            <div id="treasure-points" class="font-display text-xl sm:text-2xl font-bold text-amber-950">0</div>
+          </div>
+          <div class="bg-emerald-100 border-2 border-emerald-400 rounded-2xl p-2.5 sm:p-3">
+            <div class="text-xs font-bold text-emerald-800 uppercase">Skor Evaluasi</div>
+            <div id="treasure-score" class="font-display text-xl sm:text-2xl font-bold text-emerald-950">100</div>
+          </div>
+          <div class="bg-sky-100 border-2 border-sky-400 rounded-2xl p-2.5 sm:p-3">
+            <div class="text-xs font-bold text-sky-800 uppercase">Misi Selesai</div>
+            <div class="font-display text-xl sm:text-2xl font-bold text-sky-950">5 / 5</div>
+          </div>
+        </div>
+
+        <!-- Badges Collection -->
+        <div class="mt-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2">Koleksi Lencana Penghargaan</div>
+          <div id="treasure-badges" class="flex flex-wrap justify-center gap-2">
+            <!-- Badges rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Motivational Message -->
+        <div class="mt-4 bg-yellow-100/90 border-2 border-yellow-400 rounded-xl p-3 text-xs sm:text-sm font-bold text-amber-950">
+          💡 "Matematika bukan sekadar angka, melainkan peta petualangan untuk melatih logika dan memecahkan masalah nyata. Teruslah belajar dan berpetualang!"
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-4 flex flex-wrap justify-center gap-3">
+          <button id="btn-treasure-map" class="btn-3d btn-sky px-5 py-2.5 rounded-xl text-sm sm:text-base">
+            🗺️ Kembali ke Peta
+          </button>
+          <button id="btn-treasure-replay" class="btn-3d btn-gold px-5 py-2.5 rounded-xl text-sm sm:text-base">
+            🔄 Main Ulang Petualangan
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODALS (PETUNJUK, PROFIL, LENCANA, KONFIRMASI) ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="modal-box" class="adventure-panel w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="wood-bar px-5 py-3 flex items-center justify-between text-amber-50">
+        <h3 id="modal-title" class="font-display text-lg sm:text-xl font-bold">Judul Modal</h3>
+        <button id="btn-close-modal" class="bg-amber-950/60 hover:bg-amber-900 text-amber-100 w-9 h-9 rounded-xl font-bold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="modal-content" class="p-5 custom-scroll text-sm sm:text-base text-slate-800 space-y-4">
+        <!-- Dynamic modal content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. PROCEDURAL WEB AUDIO API SOUND ENGINE (No External Audio URLs)
+         ========================================================================= */
+      const SoundEngine = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        },
+        click() {
+          this.playTone(540, 0.08, 'triangle', 0.12);
+        },
+        correct() {
+          this.playTone(523.25, 0.12, 'triangle', 0.15, 0);
+          this.playTone(659.25, 0.14, 'triangle', 0.15, 0.09);
+          this.playTone(783.99, 0.22, 'triangle', 0.16, 0.18);
+        },
+        wrong() {
+          this.playTone(260, 0.16, 'sawtooth', 0.1, 0);
+          this.playTone(210, 0.22, 'sawtooth', 0.1, 0.14);
+        },
+        unlock() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => this.playTone(n, 0.2, 'triangle', 0.15, i * 0.08));
+        },
+        treasure() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+          notes.forEach((n, i) => this.playTone(n, 0.35, 'triangle', 0.16, i * 0.1));
+        }
+      };
+
+      /* =========================================================================
+         1B. LIGHTWEIGHT 2D CONFETTI CELEBRATION FX
+         ========================================================================= */
+      const ConfettiFX = {
+        canvas: null,
+        ctx: null,
+        particles: [],
+        running: false,
+        init() {
+          this.canvas = document.getElementById('confetti-canvas');
+          if (!this.canvas) return;
+          this.ctx = this.canvas.getContext('2d');
+          this.resize();
+          window.addEventListener('resize', () => this.resize());
+        },
+        resize() {
+          if (!this.canvas) return;
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        },
+        burst(count = 75) {
+          if (!this.canvas) this.init();
+          if (!this.ctx) return;
+          const colors = ['#facc15', '#34d399', '#38bdf8', '#fb7185', '#f97316', '#a855f7'];
+          for (let i = 0; i < count; i++) {
+            this.particles.push({
+              x: this.canvas.width * (0.25 + Math.random() * 0.5),
+              y: this.canvas.height * 0.35,
+              vx: (Math.random() - 0.5) * 12,
+              vy: -5 - Math.random() * 10,
+              size: 6 + Math.random() * 6,
+              color: colors[i % colors.length],
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25,
+              life: 1
+            });
+          }
+          if (!this.running) {
+            this.running = true;
+            this.loop();
+          }
+        },
+        loop() {
+          if (!this.ctx) return;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.vy += 0.28;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            p.life -= 0.012;
+            if (p.life <= 0 || p.y > this.canvas.height + 20) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.max(0, p.life);
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate(p.rot);
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            this.ctx.restore();
+          }
+          if (this.particles.length > 0) {
+            requestAnimationFrame(() => this.loop());
+          } else {
+            this.running = false;
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          }
+        }
+      };
+
+      /* =========================================================================
+         2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+         ========================================================================= */
+      const STORAGE_KEY = 'mpi_pemburu_harta_perkalian_v2';
+
+      const defaultState = {
+        playerName: 'Pemburu Muda',
+        completedMissions: [],
+        points: 0,
+        badges: [],
+        evalCompleted: false,
+        evalPassed: false,
+        evalScore: 0,
+        muted: false
+      };
+
+      let appState = loadState();
+      SoundEngine.muted = !!appState.muted;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          return {
+            playerName: (typeof parsed.playerName === 'string' && parsed.playerName.trim()) ? parsed.playerName.trim().slice(0, 24) : 'Pemburu Muda',
+            completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions : [],
+            points: Number(parsed.points) || 0,
+            badges: Array.isArray(parsed.badges) ? parsed.badges : [],
+            evalCompleted: Boolean(parsed.evalCompleted),
+            evalPassed: Boolean(parsed.evalPassed),
+            evalScore: Number(parsed.evalScore) || 0,
+            muted: Boolean(parsed.muted)
+          };
+        } catch (e) {
+          return { ...defaultState };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+      }
+
+      function resetState() {
+        appState = {
+          playerName: appState.playerName || 'Pemburu Muda',
+          completedMissions: [],
+          points: 0,
+          badges: [],
+          evalCompleted: false,
+          evalPassed: false,
+          evalScore: 0,
+          muted: appState.muted
+        };
+        saveState();
+        updateAllHUD();
+        World3D.updateBeaconColors();
+        World3D.closeChest();
+        World3D.moveHeroToMission(1);
+        showToast('🔄 Progres petualangan berhasil direset!', 'info');
+      }
+
+      /* =========================================================================
+         3. CURRICULUM DATA (5 MISSIONS + 8-QUESTION FINAL EVALUATION)
+         ========================================================================= */
+      const MISSIONS = [
+        {
+          id: 1,
+          code: 'MISI 1',
+          location: 'Pantai Dermaga',
+          title: 'Tantangan Perkalian Dasar',
+          icon: '🏖️',
+          pointsReward: 100,
+          badge: { name: 'Penjelajah Pantai', icon: '🏝️' },
+          pos3D: { x: -6.2, y: 0.9, z: 5.2 },
+          camPos: { x: -11.5, y: 5.2, z: 11.2 },
+          intro: 'Selamat datang di Pantai Dermaga Kayu! Sebelum masuk ke hutan pulau misterius, kamu perlu memahami rahasia pertama para pemburu harta: perkalian sebagai penjumlahan berulang.',
+          target: 'Memahami konsep perkalian bilangan bulat positif (a × b) sebagai penjumlahan berulang dan menghitung hasilnya dengan tepat.',
+          summary: 'Hebat! Perkalian a × b berarti menjumlahkan bilangan b sebanyak a kali. Kamu telah mendapatkan Kunci Pertama!'
+        },
+        {
+          id: 2,
+          code: 'MISI 2',
+          location: 'Hutan & Jembatan Sungai',
+          title: 'Menjelajahi Dunia Bilangan Bulat',
+          icon: '🌉',
+          pointsReward: 100,
+          badge: { name: 'Penakluk Garis Bilangan', icon: '🧭' },
+          pos3D: { x: -2.4, y: 1.5, z: 1.6 },
+          camPos: { x: -8.2, y: 5.4, z: 7.4 },
+          intro: 'Di depanmu membentang Hutan Tropis dan Jembatan Sungai! Untuk menyeberang dengan aman, kamu harus mengenal penghuni dunia bilangan bulat: bilangan negatif, nol, dan bilangan positif.',
+          target: 'Membedakan bilangan bulat positif, nol, dan negatif, memahami posisinya pada garis bilangan & elevasi, serta mengurutkannya.',
+          summary: 'Luar biasa! Pada garis bilangan, semakin ke kanan/atas nilainya semakin besar (positif) dan semakin ke kiri/bawah nilainya semakin kecil (negatif).'
+        },
+        {
+          id: 3,
+          code: 'MISI 3',
+          location: 'Gua Kristal Bercahaya',
+          title: 'Misteri Aturan Tanda Perkalian',
+          icon: '💎',
+          pointsReward: 150,
+          badge: { name: 'Penjelajah Gua Kristal', icon: '🔮' },
+          pos3D: { x: 4.8, y: 2.2, z: 2.6 },
+          camPos: { x: 10.8, y: 6.2, z: 8.6 },
+          intro: 'Pintu Gua Kristal Bercahaya terkunci oleh kompas arah (+) dan (-). Pecahkan rahasia aturan tanda perkalian agar kristal gua bersinar dan membuka jalan!',
+          target: 'Memahami dan membuktikan aturan tanda perkalian bilangan bulat: (+)×(+)=(+), (+)×(-)=(-), (-)×(+)=(-), (-)×(-)=(+), dan perkalian dengan nol.',
+          summary: 'Sempurna! Ingat rumus rahasia gua kristal: Tanda SAMA hasilnya POSITIF (+), Tanda BEDA hasilnya NEGATIF (-), dan dikali NOL hasilnya selalu 0!'
+        },
+        {
+          id: 4,
+          code: 'MISI 4',
+          location: 'Kuil Kuno Matematika',
+          title: 'Tantangan Perkalian Bilangan Bulat',
+          icon: '🏛️',
+          pointsReward: 150,
+          badge: { name: 'Pemecah Kode Kuil', icon: '🔑' },
+          pos3D: { x: 3.6, y: 3.1, z: -4.2 },
+          camPos: { x: 9.8, y: 6.8, z: -9.8 },
+          intro: 'Obor di Kuil Kuno Matematika menyala terang! Gunakan aturan tanda dan sifat nol/satu yang sudah kamu pelajari untuk menaklukkan operasi hitung perkalian bilangan bulat.',
+          target: 'Menentukan hasil operasi perkalian bilangan bulat positif, negatif, nol, dan satu secara akurat.',
+          summary: 'Mantap! Langkah jitu menghitung perkalian bilangan bulat: (1) Cek tandanya dulu, (2) Kalikan nilai angkanya, dan ingat sifat perkalian dengan 0 dan 1!'
+        },
+        {
+          id: 5,
+          code: 'MISI 5',
+          location: 'Benteng Puncak',
+          title: 'Pertarungan Akhir Sang Pemburu Harta Karun',
+          icon: '🏰',
+          pointsReward: 200,
+          badge: { name: 'Master Pemburu Harta', icon: '👑' },
+          pos3D: { x: -2.4, y: 4.3, z: -4.4 },
+          camPos: { x: -8.8, y: 8.2, z: -9.8 },
+          intro: 'Kamu tiba di Benteng Puncak! Penjaga benteng menantangmu menyelesaikan 3 permasalahan nyata kehidupan sehari-hari yang melibatkan perkalian bilangan bulat.',
+          target: 'Menyelesaikan masalah kontekstual sehari-hari (suhu gua, kedalaman penyelam, dan sistem skor permainan) menggunakan perkalian bilangan bulat.',
+          summary: 'Kemenangan gemilang! Semua 5 kunci telah terkumpul. Sekarang kamu siap menghadapi Evaluasi Akhir untuk membuka Peti Harta Karun!'
+        }
+      ];
+
+      // 8 Comprehensive Final Evaluation Questions (100% mathematically verified)
+      const EVALUATION_QUESTIONS = [
+        {
+          id: 1,
+          type: 'mc',
+          topic: 'Urutan Bilangan Bulat',
+          question: 'Urutan bilangan bulat -5, 2, -8, 0, 4 dari yang terkecil ke yang terbesar adalah ...',
+          options: [
+            '-8, -5, 0, 2, 4',
+            '-5, -8, 0, 2, 4',
+            '0, 2, 4, -5, -8',
+            '-8, 0, -5, 2, 4'
+          ],
+          answer: '-8, -5, 0, 2, 4',
+          explanation: 'Pada garis bilangan, semakin ke kiri nilainya semakin kecil. Jadi -8 < -5 < 0 < 2 < 4.'
+        },
+        {
+          id: 2,
+          type: 'mc',
+          topic: 'Konsep Bilangan Positif & Negatif',
+          question: 'Puncak bukit berada 120 meter di atas permukaan laut, sedangkan gua bawah air berada 35 meter di bawah permukaan laut. Penulisan kedua posisi tersebut sebagai bilangan bulat adalah ...',
+          options: [
+            '120 dan 35',
+            '-120 dan 35',
+            '120 dan -35',
+            '-120 dan -35'
+          ],
+          answer: '120 dan -35',
+          explanation: 'Di atas permukaan laut bernilai positif (+120), sedangkan di bawah permukaan laut bernilai negatif (-35).'
+        },
+        {
+          id: 3,
+          type: 'mc',
+          topic: 'Konsep Perkalian Bilangan Bulat',
+          question: 'Bentuk penjumlahan berulang yang tepat untuk perkalian 4 × (-3) adalah ...',
+          options: [
+            '4 + 4 + 4',
+            '(-3) + (-3) + (-3) + (-3)',
+            '(-4) + (-4) + (-4)',
+            '3 + 3 + 3 + 3'
+          ],
+          answer: '(-3) + (-3) + (-3) + (-3)',
+          explanation: 'Perkalian a × b berarti menjumlahkan b sebanyak a kali. Jadi 4 × (-3) = (-3) + (-3) + (-3) + (-3) = -12.'
+        },
+        {
+          id: 4,
+          type: 'mc',
+          topic: 'Aturan Tanda Perkalian',
+          question: 'Tanpa menghitung nilai akhirnya, tanda dari hasil perkalian (-15) × (-24) adalah ...',
+          options: [
+            'Negatif (-)',
+            'Positif (+)',
+            'Nol (0)',
+            'Tidak dapat ditentukan'
+          ],
+          answer: 'Positif (+)',
+          explanation: 'Bilangan negatif dikali bilangan negatif (tanda sama) selalu menghasilkan bilangan positif (+).'
+        },
+        {
+          id: 5,
+          type: 'input',
+          topic: 'Operasi Perkalian Bilangan Bulat',
+          question: 'Hitunglah hasil dari (-9) × 6 = ...',
+          placeholder: 'Ketik angka (misal: -20)',
+          answer: -54,
+          explanation: 'Tanda berbeda (-) × (+) menghasilkan (-). Lalu 9 × 6 = 54. Jadi (-9) × 6 = -54.'
+        },
+        {
+          id: 6,
+          type: 'input',
+          topic: 'Operasi Perkalian Bilangan Bulat',
+          question: 'Hitunglah hasil dari (-8) × (-7) = ...',
+          placeholder: 'Ketik angka',
+          answer: 56,
+          explanation: 'Tanda sama (-) × (-) menghasilkan (+). Lalu 8 × 7 = 56. Jadi (-8) × (-7) = 56.'
+        },
+        {
+          id: 7,
+          type: 'mc',
+          topic: 'Perkalian Tiga Bilangan Bulat',
+          question: 'Hasil dari (-2) × 5 × (-4) adalah ...',
+          options: ['-40', '-20', '20', '40'],
+          answer: '40',
+          explanation: 'Hitung bertahap: (-2) × 5 = -10. Kemudian (-10) × (-4) = +40 (tanda sama menghasilkan positif).'
+        },
+        {
+          id: 8,
+          type: 'input',
+          topic: 'Masalah Kontekstual',
+          question: 'Seekor tupai menuruni tebing sejauh 3 meter setiap detik selama 7 detik dari puncak (posisi 0 m). Posisi tupai sekarang dinyatakan dalam bilangan bulat (meter) adalah ...',
+          placeholder: 'Ketik angka (tanpa satuan)',
+          answer: -21,
+          explanation: 'Turun 3 meter per detik ditulis -3. Selama 7 detik: 7 × (-3) = -21 meter.'
+        }
+      ];
+
+      /* =========================================================================
+         4. THREE.JS 3D CARTOON ADVENTURE WORLD
+         ========================================================================= */
+      const World3D = {
+        scene: null,
+        camera: null,
+        renderer: null,
+        waterMesh: null,
+        waterBaseY: [],
+        clouds: [],
+        beacons: [],
+        heroGroup: null,
+        heroTargetPos: new THREE.Vector3(-6.2, 1.0, 5.2),
+        chestLidPivot: null,
+        chestLight: null,
+        chestOpenTarget: 0,
+        coins: [],
+        coinsActive: false,
+        raycaster: new THREE.Raycaster(),
+        pointer: new THREE.Vector2(),
+        clock: new THREE.Clock(),
+
+        // Camera state
+        mode: 'opening', // 'opening', 'map', 'mission', 'treasure'
+        orbitAngle: 0.65,
+        orbitPitch: 0.42,
+        orbitRadius: 21,
+        camTargetPos: new THREE.Vector3(14, 10, 16),
+        camTargetLook: new THREE.Vector3(0, 1.8, 0),
+        camCurrentLook: new THREE.Vector3(0, 1.8, 0),
+
+        // Pointer drag state
+        isDragging: false,
+        dragMoved: false,
+        lastPointerX: 0,
+        lastPointerY: 0,
+
+        init() {
+          const container = document.getElementById('canvas-container');
+          const width = container.clientWidth || window.innerWidth;
+          const height = container.clientHeight || window.innerHeight;
+
+          this.scene = new THREE.Scene();
+          this.scene.background = new THREE.Color(0x60c5f1);
+          this.scene.fog = new THREE.Fog(0x7dd3fc, 28, 72);
+
+          this.camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 160);
+          this.camera.position.set(16, 11, 18);
+
+          this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+          this.renderer.setSize(width, height);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          this.renderer.shadowMap.enabled = true;
+          this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          container.appendChild(this.renderer.domElement);
+
+          this.setupLights();
+          this.buildOcean();
+          this.buildClouds();
+          this.buildIslandTerrain();
+          this.buildRiverAndBridge();
+          this.buildLandmarks();
+          this.buildTreesAndRocks();
+          this.buildSteppingPath();
+          this.buildTreasureChest();
+          this.buildMissionBeacons();
+          this.buildHeroCharacter();
+          this.buildCoinParticles();
+          this.updateBeaconColors();
+
+          // Place hero at first unlocked mission
+          const nextM = getNextUnlockedMissionId();
+          this.moveHeroToMission(nextM, true);
+
+          this.bindEvents();
+          window.addEventListener('resize', () => this.onResize());
+        },
+
+        setupLights() {
+          const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x15803d, 0.85);
+          this.scene.add(hemi);
+
+          const sun = new THREE.DirectionalLight(0xfffbeb, 1.15);
+          sun.position.set(18, 28, 16);
+          sun.castShadow = true;
+          sun.shadow.mapSize.width = 1024;
+          sun.shadow.mapSize.height = 1024;
+          sun.shadow.camera.near = 2;
+          sun.shadow.camera.far = 70;
+          const d = 18;
+          sun.shadow.camera.left = -d;
+          sun.shadow.camera.right = d;
+          sun.shadow.camera.top = d;
+          // Warm glow at cave (Misi 3) and temple torches (Misi 4)
+          const caveGlow = new THREE.PointLight(0xa855f7, 1.4, 9);
+          caveGlow.position.set(4.8, 3.2, 3.2);
+          this.scene.add(caveGlow);
+
+          const torchGlow = new THREE.PointLight(0xf97316, 1.3, 9);
+          torchGlow.position.set(3.6, 4.4, -3.5);
+          this.scene.add(torchGlow);
+        },
+
+        buildOcean() {
+          const geo = new THREE.PlaneGeometry(140, 140, 32, 32);
+          geo.rotateX(-Math.PI / 2);
+          const pos = geo.attributes.position;
+          this.waterBaseY = [];
+          for (let i = 0; i < pos.count; i++) {
+            this.waterBaseY.push(pos.getY(i));
+          }
+          const mat = new THREE.MeshStandardMaterial({
+            color: 0x06b6d4,
+            roughness: 0.25,
+            metalness: 0.1,
+            flatShading: true
+          });
+          this.waterMesh = new THREE.Mesh(geo, mat);
+          this.waterMesh.position.y = -0.25;
+          this.waterMesh.receiveShadow = true;
+          this.scene.add(this.waterMesh);
+        },
+
+        buildClouds() {
+          const cloudMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.9,
+            flatShading: true
+          });
+          const cloudCoords = [
+            [-18, 13, -14, 1.2],
+            [16, 14, -12, 1.4],
+            [-14, 12.5, 14, 1.0],
+            [18, 13.5, 10, 1.15],
+            [0, 15, -20, 1.5]
+          ];
+          cloudCoords.forEach(([x, y, z, s], idx) => {
+            const g = new THREE.Group();
+            const p1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 0), cloudMat);
+            const p2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 0), cloudMat);
+            p2.position.set(1.4, -0.2, 0.2);
+            const p3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1, 0), cloudMat);
+            p3.position.set(-1.3, -0.3, -0.2);
+            g.add(p1, p2, p3);
+            g.position.set(x, y, z);
+            g.scale.setScalar(s);
+            g.userData = { speed: 0.08 + idx * 0.02, angle: Math.atan2(z, x), radius: Math.hypot(x, z), baseY: y };
+            this.scene.add(g);
+            this.clouds.push(g);
+          });
+        },
+
+        buildIslandTerrain() {
+          const sandMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85, flatShading: true });
+          const grassMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8, flatShading: true });
+          const hillMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8, flatShading: true });
+          const rockPeakMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9, flatShading: true });
+
+          // Sandy base
+          const beach = new THREE.Mesh(new THREE.CylinderGeometry(10.2, 12.5, 1.2, 14), sandMat);
+          beach.position.set(0, 0.1, 0.5);
+          beach.receiveShadow = true;
+          this.scene.add(beach);
+
+          // Main green meadow
+          const meadow = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 9.6, 1.0, 12), grassMat);
+          meadow.position.set(0.3, 0.95, 0);
+          meadow.receiveShadow = true;
+          this.scene.add(meadow);
+
+          // Mid-tier hill (Temple & Cave side)
+          const midHill = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 7.2, 1.3, 10), hillMat);
+          midHill.position.set(1.4, 1.8, -1.6);
+          midHill.receiveShadow = true;
+          this.scene.add(midHill);
+
+          // Upper mountain tier (Fortress & Chest)
+          const upperHill = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 5.2, 1.6, 9), hillMat);
+          upperHill.position.set(-0.6, 3.1, -2.8);
+          upperHill.receiveShadow = true;
+          this.scene.add(upperHill);
+
+          // Rocky summit pedestal for Treasure Chest
+          const summit = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.8, 1.2, 8), rockPeakMat);
+          summit.position.set(0, 4.4, -1.6);
+          summit.castShadow = true;
+          summit.receiveShadow = true;
+          this.scene.add(summit);
+        },
+
+        buildRiverAndBridge() {
+          // River strip
+          const riverMat = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            roughness: 0.2,
+            metalness: 0.15
+          });
+          const river = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 9.5), riverMat);
+          river.position.set(-2.4, 1.44, 2.8);
+          river.rotation.y = 0.22;
+          this.scene.add(river);
+
+          // Wooden Bridge at Mission 2
+          const bridgeGroup = new THREE.Group();
+          const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+          const postMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+
+          for (let i = -3; i <= 3; i++) {
+            const plank = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 1.6), woodMat);
+            plank.position.set(i * 0.44, 0.15 + Math.cos(i * 0.35) * 0.18, 0);
+            plank.castShadow = true;
+            plank.receiveShadow = true;
+            bridgeGroup.add(plank);
+          }
+
+          [-1.3, 1.3].forEach((px) => {
+            [-0.75, 0.75].forEach((pz) => {
+              const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.9, 6), postMat);
+              post.position.set(px, 0.45, pz);
+              post.castShadow = true;
+              bridgeGroup.add(post);
+            });
+          });
+
+          bridgeGroup.position.set(-2.4, 1.45, 1.6);
+          bridgeGroup.rotation.y = 0.22;
+          this.scene.add(bridgeGroup);
+        },
+
+        buildLandmarks() {
+          const woodMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 });
+          const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.85, flatShading: true });
+          const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9, flatShading: true });
+          const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.5 });
+
+          // Misi 1: Pantai Dermaga Kayu & Peti
+          const pier = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 1.5), woodMat);
+          pier.position.set(-6.8, 0.72, 5.9);
+          pier.rotation.y = -0.5;
+          pier.castShadow = true;
+          this.scene.add(pier);
+
+          const crate = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), woodMat);
+          crate.position.set(-5.3, 1.15, 5.1);
+          crate.rotation.y = 0.3;
+          crate.castShadow = true;
+          this.scene.add(crate);
+
+          // Misi 3: Bukit Batu & Gua Kristal Bercahaya
+          const cave = new THREE.Group();
+          const mound = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 0), darkStoneMat);
+          mound.scale.set(1.25, 0.95, 1.0);
+          mound.position.y = 1.0;
+          mound.castShadow = true;
+          cave.add(mound);
+
+          const portal = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.75, 0.85, 0.3, 10),
+            new THREE.MeshBasicMaterial({ color: 0x3b0764 })
+          );
+          portal.rotation.x = Math.PI / 2;
+          portal.position.set(0, 0.85, 1.48);
+          cave.add(portal);
+
+          const crystalMat = new THREE.MeshStandardMaterial({
+            color: 0xc084fc,
+            emissive: 0x9333ea,
+            emissiveIntensity: 0.85,
+            flatShading: true
+          });
+          [
+            [1.1, 0.55, 1.2, 0.4],
+            [-1.05, 0.5, 1.15, 0.32],
+            [0.2, 1.85, 0.5, 0.35]
+          ].forEach(([cx, cy, cz, cs]) => {
+            const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(cs, 0), crystalMat);
+            crystal.position.set(cx, cy, cz);
+            cave.add(crystal);
+          });
+
+          cave.position.set(4.8, 1.45, 2.6);
+          cave.rotation.y = -0.55;
+          this.scene.add(cave);
+
+          // Misi 4: Kuil Kuno Matematika dengan Pilar & Obor
+          const temple = new THREE.Group();
+          const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.4, 2.4), stoneMat);
+          base.position.y = 0.2;
+          temple.add(base);
+
+          const flameMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+          [[-1, -0.8], [1, -0.8], [-1, 0.8], [1, 0.8]].forEach(([px, pz]) => {
+            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.6, 8), stoneMat);
+            pillar.position.set(px, 1.1, pz);
+            pillar.castShadow = true;
+            temple.add(pillar);
+          });
+          // 2 Obor menyala di depan kuil
+          [-1.35, 1.35].forEach((tx) => {
+            const torchPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.1, 6), woodMat);
+            torchPost.position.set(tx, 0.65, 1.35);
+            temple.add(torchPost);
+            const flame = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.38, 6), flameMat);
+            flame.position.set(tx, 1.35, 1.35);
+            temple.add(flame);
+          });
+
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(2.15, 1.1, 4), goldTrimMat);
+          roof.position.y = 2.45;
+          roof.rotation.y = Math.PI / 4;
+          roof.castShadow = true;
+          temple.add(roof);
+
+          temple.position.set(3.6, 2.3, -4.2);
+          temple.rotation.y = -0.5;
+          this.scene.add(temple);
+
+          // Misi 5: Benteng Puncak
+          const fort = new THREE.Group();
+          const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, 2.2, 8), stoneMat);
+          tower.position.y = 1.1;
+          tower.castShadow = true;
+          fort.add(tower);
+
+          const turret = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626, flatShading: true }));
+          turret.position.y = 2.75;
+          turret.castShadow = true;
+          fort.add(turret);
+
+          fort.position.set(-2.4, 3.6, -4.4);
+          this.scene.add(fort);
+        },
+
+        buildTreesAndRocks() {
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.9 });
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75, flatShading: true });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9, flatShading: true });
+
+          const palmLocations = [
+            [-7.6, 0.7, 2.4, 1.0],
+            [-4.2, 1.4, 6.2, 0.95],
+            [1.6, 1.4, 6.0, 1.05],
+            [6.8, 1.2, 0.2, 1.0],
+            [6.2, 1.4, -2.5, 0.9],
+            [-5.8, 1.6, -2.2, 1.1],
+            [0.8, 2.4, -6.2, 0.95]
+          ];
+
+          palmLocations.forEach(([x, y, z, scale]) => {
+            const palm = new THREE.Group();
+            for (let i = 0; i < 4; i++) {
+              const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.14 - i * 0.015, 0.17 - i * 0.015, 0.65, 6), trunkMat);
+              seg.position.set(i * 0.09, i * 0.58 + 0.3, 0);
+              seg.rotation.z = -0.1 * i;
+              seg.castShadow = true;
+              palm.add(seg);
+            }
+            for (let j = 0; j < 5; j++) {
+              const frond = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.5, 4), leafMat);
+              const angle = (j / 5) * Math.PI * 2;
+              frond.position.set(0.32 + Math.cos(angle) * 0.65, 2.45, Math.sin(angle) * 0.65);
+              frond.rotation.z = Math.PI / 2.2;
+              frond.rotation.y = -angle;
+              frond.castShadow = true;
+              palm.add(frond);
+            }
+            palm.position.set(x, y, z);
+            palm.scale.setScalar(scale);
+            palm.rotation.y = x * 0.7;
+            this.scene.add(palm);
+          });
+
+          const rockLocations = [
+            [-8.4, 0.5, 4.4, 0.65],
+            [7.5, 0.6, 4.2, 0.8],
+            [0.4, 1.45, 3.6, 0.55],
+            [-4.8, 2.2, -3.5, 0.7],
+            [5.8, 2.0, -5.5, 0.75]
+          ];
+          rockLocations.forEach(([x, y, z, s]) => {
+            const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rockMat);
+            rock.position.set(x, y, z);
+            rock.scale.set(1.2, 0.8, 1.0);
+            rock.castShadow = true;
+            this.scene.add(rock);
+          });
+        },
+
+        buildSteppingPath() {
+          const stoneMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.9 });
+          for (let i = 0; i < MISSIONS.length - 1; i++) {
+            const p1 = MISSIONS[i].pos3D;
+            const p2 = MISSIONS[i + 1].pos3D;
+            const steps = 6;
+            for (let s = 1; s < steps; s++) {
+              const t = s / steps;
+              const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.14, 7), stoneMat);
+              stone.position.set(
+                p1.x + (p2.x - p1.x) * t,
+                p1.y + (p2.y - p1.y) * t + 0.15,
+                p1.z + (p2.z - p1.z) * t
+              );
+              this.scene.add(stone);
+            }
+          }
+        },
+
+        buildTreasureChest() {
+          const chestGroup = new THREE.Group();
+          const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.65 });
+          const goldMat = new THREE.MeshStandardMaterial({
+            color: 0xfacc15,
+            roughness: 0.25,
+            metalness: 0.75,
+            emissive: 0xb45309,
+            emissiveIntensity: 0.2
+          });
+
+          // Chest base
+          const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.95, 1.15), woodMat);
+          base.position.y = 0.48;
+          base.castShadow = true;
+          chestGroup.add(base);
+
+          // Gold bands on base
+          [-0.58, 0.58].forEach((bx) => {
+            const band = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.98, 1.2), goldMat);
+            band.position.set(bx, 0.48, 0);
+            chestGroup.add(band);
+          });
+
+          // Gold pile inside
+          const pile = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), goldMat);
+          pile.scale.set(1.2, 0.45, 0.75);
+          pile.position.set(0, 0.85, 0);
+          chestGroup.add(pile);
+
+          // Lid with hinge pivot at back
+          this.chestLidPivot = new THREE.Group();
+          this.chestLidPivot.position.set(0, 0.95, -0.57);
+
+          const lid = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.42, 1.18), woodMat);
+          lid.position.set(0, 0.21, 0.57);
+          lid.castShadow = true;
+          this.chestLidPivot.add(lid);
+
+          const lock = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.16), goldMat);
+          lock.position.set(0, 0.05, 1.18);
+          this.chestLidPivot.add(lock);
+
+          chestGroup.add(this.chestLidPivot);
+
+          // Golden light inside chest
+          this.chestLight = new THREE.PointLight(0xfde047, 0.4, 9);
+          this.chestLight.position.set(0, 1.35, 0);
+          chestGroup.add(this.chestLight);
+
+          chestGroup.position.set(0, 5.0, -1.6);
+          chestGroup.rotation.y = 0.25;
+          this.scene.add(chestGroup);
+        },
+
+        buildMissionBeacons() {
+          MISSIONS.forEach((m) => {
+            const group = new THREE.Group();
+
+            // Glowing floating crystal
+            const crystalMat = new THREE.MeshStandardMaterial({
+              color: 0x94a3b8,
+              emissive: 0x475569,
+              emissiveIntensity: 0.35,
+              roughness: 0.25,
+              metalness: 0.3,
+              flatShading: true
+            });
+            const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), crystalMat);
+            crystal.position.y = 2.0;
+            crystal.castShadow = true;
+            crystal.userData = { missionId: m.id };
+            group.add(crystal);
+
+            // Base ring
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.8, 18), ringMat);
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.25;
+            ring.userData = { missionId: m.id };
+            group.add(ring);
+
+            // Invisible larger hitbox for easier tapping on mobile
+            const hitBox = new THREE.Mesh(
+              new THREE.SphereGeometry(1.15, 8, 8),
+              new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+            );
+            hitBox.position.y = 1.65;
+            hitBox.userData = { missionId: m.id };
+            group.add(hitBox);
+
+            group.position.set(m.pos3D.x, m.pos3D.y, m.pos3D.z);
+            this.scene.add(group);
+            this.beacons.push({ id: m.id, group, crystal, crystalMat, ring, ringMat, hitBox });
+          });
+        },
+
+        updateBeaconColors() {
+          const nextId = getNextUnlockedMissionId();
+          this.beacons.forEach((b) => {
+            const status = getMissionStatus(b.id);
+            if (status === 'completed') {
+              b.crystalMat.color.setHex(0x10b981);
+              b.crystalMat.emissive.setHex(0x059669);
+              b.ringMat.color.setHex(0x34d399);
+            } else if (status === 'active' || b.id === nextId) {
+              b.crystalMat.color.setHex(0xfacc15);
+              b.crystalMat.emissive.setHex(0xd97706);
+              b.ringMat.color.setHex(0xfef08a);
+            } else {
+              b.crystalMat.color.setHex(0x94a3b8);
+              b.crystalMat.emissive.setHex(0x334155);
+              b.ringMat.color.setHex(0x64748b);
+            }
+          });
+        },
+
+        buildHeroCharacter() {
+          const hero = new THREE.Group();
+          const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.7 });
+          const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.7 });
+          const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.8 });
+          const hatMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+          const packMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+          const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+          // Legs
+          [-0.16, 0.16].forEach((lx) => {
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.45, 8), pantsMat);
+            leg.position.set(lx, 0.25, 0);
+            leg.castShadow = true;
+            hero.add(leg);
+          });
+
+          // Torso
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.68, 10), shirtMat);
+          body.position.y = 0.78;
+          body.castShadow = true;
+          hero.add(body);
+
+          // Backpack
+          const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.24), packMat);
+          backpack.position.set(0, 0.82, -0.32);
+          backpack.castShadow = true;
+          hero.add(backpack);
+
+          // Head
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), skinMat);
+          head.position.y = 1.38;
+          head.castShadow = true;
+          hero.add(head);
+
+          // Eyes
+          [-0.11, 0.11].forEach((ex) => {
+            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), eyeMat);
+            eye.position.set(ex, 1.41, 0.28);
+            hero.add(eye);
+          });
+
+          // Explorer Hat
+          const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 12), hatMat);
+          hatBrim.position.y = 1.62;
+          hatBrim.castShadow = true;
+          hero.add(hatBrim);
+
+          const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.32, 10), hatMat);
+          hatTop.position.y = 1.78;
+          hatTop.castShadow = true;
+          hero.add(hatTop);
+
+          hero.position.set(-6.2, 1.1, 6.2);
+          this.scene.add(hero);
+          this.heroGroup = hero;
+        },
+
+        moveHeroToMission(missionId, instant = false) {
+          const m = MISSIONS.find((x) => x.id === missionId) || MISSIONS[0];
+          this.heroTargetPos.set(m.pos3D.x + 0.9, m.pos3D.y + 0.35, m.pos3D.z + 0.9);
+          if (instant && this.heroGroup) {
+            this.heroGroup.position.copy(this.heroTargetPos);
+          }
+        },
+
+        buildCoinParticles() {
+          const coinGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 12);
+          coinGeo.rotateX(Math.PI / 2);
+          const coinMat = new THREE.MeshStandardMaterial({
+            color: 0xfde047,
+            emissive: 0xd97706,
+            emissiveIntensity: 0.4,
+            metalness: 0.85,
+            roughness: 0.2
+          });
+          for (let i = 0; i < 36; i++) {
+            const mesh = new THREE.Mesh(coinGeo, coinMat);
+            mesh.visible = false;
+            this.scene.add(mesh);
+            this.coins.push({
+              mesh,
+              vx: 0,
+              vy: 0,
+              vz: 0,
+              rotSpeed: 4 + Math.random() * 6
+            });
+          }
+        },
+
+        openChest() {
+          this.chestOpenTarget = -Math.PI * 0.65;
+          this.coinsActive = true;
+          this.coins.forEach((c) => {
+            c.mesh.visible = true;
+            this.resetCoin(c);
+          });
+        },
+
+        closeChest() {
+          this.chestOpenTarget = 0;
+          this.coinsActive = false;
+          this.coins.forEach((c) => { c.mesh.visible = false; });
+        },
+
+        resetCoin(c) {
+          c.mesh.position.set(
+            (Math.random() - 0.5) * 0.7,
+            5.75,
+            -1.6 + (Math.random() - 0.5) * 0.6
+          );
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.2 + Math.random() * 2.4;
+          c.vx = Math.cos(angle) * speed;
+          c.vy = 4.2 + Math.random() * 3.8;
+          c.vz = Math.sin(angle) * speed;
+        },
+
+        setCameraMode(mode, missionId = null) {
+          this.mode = mode;
+          if (mode === 'opening') {
+            this.camTargetLook.set(0, 2.0, 0);
+          } else if (mode === 'map') {
+            this.camTargetLook.set(0, 1.8, 0);
+          } else if (mode === 'mission' && missionId) {
+            const m = MISSIONS.find((x) => x.id === missionId);
+            if (m) {
+              this.camTargetPos.set(m.camPos.x, m.camPos.y, m.camPos.z);
+              this.camTargetLook.set(m.pos3D.x, m.pos3D.y + 1.0, m.pos3D.z);
+              this.moveHeroToMission(missionId);
+            }
+          } else if (mode === 'treasure') {
+            this.camTargetPos.set(2.8, 7.2, 2.4);
+            this.camTargetLook.set(0, 5.5, -1.6);
+          }
+        },
+
+        bindEvents() {
+          const dom = this.renderer.domElement;
+          const tooltip = document.getElementById('hover-tooltip');
+
+          const getClientXY = (e) => {
+            if (e.touches && e.touches.length > 0) {
+              return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+            if (e.changedTouches && e.changedTouches.length > 0) {
+              return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+            }
+            return { x: e.clientX, y: e.clientY };
+          };
+
+          const onDown = (e) => {
+            if (this.mode !== 'map') return;
+            const { x, y } = getClientXY(e);
+            this.isDragging = true;
+            this.dragMoved = false;
+            this.lastPointerX = x;
+            this.lastPointerY = y;
+          };
+
+          const onMove = (e) => {
+            const { x, y } = getClientXY(e);
+            if (this.isDragging && this.mode === 'map') {
+              const dx = x - this.lastPointerX;
+              const dy = y - this.lastPointerY;
+              if (Math.hypot(dx, dy) > 4) this.dragMoved = true;
+              this.orbitAngle -= dx * 0.007;
+              this.orbitPitch = Math.max(0.2, Math.min(0.85, this.orbitPitch + dy * 0.005));
+              this.lastPointerX = x;
+              this.lastPointerY = y;
+              tooltip.style.display = 'none';
+              return;
+            }
+
+            // Hover raycast only on map mode
+            if (this.mode === 'map' && !e.touches) {
+              const hitId = this.raycastBeacons(x, y);
+              if (hitId) {
+                const m = MISSIONS.find((item) => item.id === hitId);
+                const status = getMissionStatus(hitId);
+                const statusLabel = status === 'completed' ? '✅ Selesai' : status === 'active' ? '⭐ Siap Dikerjakan' : '🔒 Terkunci';
+                tooltip.textContent = `${m.code}: ${m.location} (${statusLabel})`;
+                tooltip.style.left = `${x}px`;
+                tooltip.style.top = `${y}px`;
+                tooltip.style.display = 'block';
+                dom.style.cursor = 'pointer';
+              } else {
+                tooltip.style.display = 'none';
+                dom.style.cursor = 'grab';
+              }
+            } else {
+              tooltip.style.display = 'none';
+            }
+          };
+
+          const onUp = (e) => {
+            if (this.mode !== 'map') return;
+            const wasClick = this.isDragging && !this.dragMoved;
+            this.isDragging = false;
+            if (wasClick) {
+              const { x, y } = getClientXY(e);
+              const hitId = this.raycastBeacons(x, y);
+              if (hitId) {
+                handleMissionCardClick(hitId);
+              }
+            }
+          };
+
+          dom.addEventListener('mousedown', onDown);
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+
+          dom.addEventListener('touchstart', onDown, { passive: true });
+          dom.addEventListener('touchmove', onMove, { passive: true });
+          dom.addEventListener('touchend', onUp, { passive: true });
+        },
+
+        raycastBeacons(clientX, clientY) {
+          const rect = this.renderer.domElement.getBoundingClientRect();
+          this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          this.raycaster.setFromCamera(this.pointer, this.camera);
+          const hitObjects = this.beacons.map((b) => b.hitBox);
+          const intersects = this.raycaster.intersectObjects(hitObjects, false);
+          if (intersects.length > 0) {
+            return intersects[0].object.userData.missionId;
+          }
+          return null;
+        },
+
+        onResize() {
+          const container = document.getElementById('canvas-container');
+          const width = container.clientWidth || window.innerWidth;
+          const height = container.clientHeight || window.innerHeight;
+          this.camera.aspect = width / height;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(width, height);
+        },
+
+        animate() {
+          requestAnimationFrame(() => this.animate());
+          const dt = Math.min(this.clock.getDelta(), 0.05);
+          const t = this.clock.elapsedTime;
+
+          // Animate Ocean Waves
+          if (this.waterMesh) {
+            const pos = this.waterMesh.geometry.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+              const x = pos.getX(i);
+              const z = pos.getZ(i);
+              pos.setY(i, this.waterBaseY[i] + Math.sin(x * 0.25 + t * 1.4) * 0.14 + Math.cos(z * 0.25 + t * 1.1) * 0.14);
+            }
+            pos.needsUpdate = true;
+          }
+
+          // Animate Clouds
+          this.clouds.forEach((c) => {
+            c.userData.angle += dt * c.userData.speed * 0.25;
+            c.position.x = Math.cos(c.userData.angle) * c.userData.radius;
+            c.position.z = Math.sin(c.userData.angle) * c.userData.radius;
+            c.position.y = c.userData.baseY + Math.sin(t + c.userData.angle) * 0.25;
+          });
+
+          // Animate Mission Beacons
+          this.beacons.forEach((b, idx) => {
+            const status = getMissionStatus(b.id);
+            b.crystal.rotation.y = t * 1.6 + idx;
+            b.crystal.position.y = 2.0 + Math.sin(t * 2.5 + idx) * 0.24;
+            if (status === 'active') {
+              const s = 1 + Math.sin(t * 4) * 0.15;
+              b.crystal.scale.setScalar(s);
+            } else {
+              b.crystal.scale.setScalar(1);
+            }
+          });
+
+          // Animate Hero Character (move smoothly + idle bounce)
+          if (this.heroGroup) {
+            this.heroGroup.position.x += (this.heroTargetPos.x - this.heroGroup.position.x) * 0.06;
+            this.heroGroup.position.z += (this.heroTargetPos.z - this.heroGroup.position.z) * 0.06;
+            const targetY = this.heroTargetPos.y + Math.abs(Math.sin(t * 4.2)) * 0.16;
+            this.heroGroup.position.y += (targetY - this.heroGroup.position.y) * 0.12;
+            this.heroGroup.rotation.y = Math.sin(t * 1.2) * 0.35;
+          }
+
+          // Animate Treasure Chest Lid & Golden Coins
+          if (this.chestLidPivot) {
+            this.chestLidPivot.rotation.x += (this.chestOpenTarget - this.chestLidPivot.rotation.x) * 0.08;
+          }
+          if (this.chestLight) {
+            const targetIntensity = this.coinsActive ? 3.2 + Math.sin(t * 6) * 0.5 : 0.4;
+            this.chestLight.intensity += (targetIntensity - this.chestLight.intensity) * 0.08;
+          }
+          if (this.coinsActive) {
+            this.coins.forEach((c) => {
+              c.vy -= 9.5 * dt;
+              c.mesh.position.x += c.vx * dt;
+              c.mesh.position.y += c.vy * dt;
+              c.mesh.position.z += c.vz * dt;
+              c.mesh.rotation.y += c.rotSpeed * dt;
+              c.mesh.rotation.x += c.rotSpeed * 0.5 * dt;
+              if (c.mesh.position.y < 3.6) {
+                this.resetCoin(c);
+              }
+            });
+          }
+
+          // Smooth Camera Lerp
+          if (this.mode === 'opening') {
+            this.orbitAngle += dt * 0.18;
+            this.camTargetPos.set(
+              Math.cos(this.orbitAngle) * 20,
+              10.5,
+              Math.sin(this.orbitAngle) * 20
+            );
+          } else if (this.mode === 'map') {
+            const r = this.orbitRadius;
+            this.camTargetPos.set(
+              Math.cos(this.orbitAngle) * Math.cos(this.orbitPitch) * r,
+              Math.sin(this.orbitPitch) * r + 2.5,
+              Math.sin(this.orbitAngle) * Math.cos(this.orbitPitch) * r
+            );
+          }
+
+          this.camera.position.lerp(this.camTargetPos, 0.06);
+          this.camCurrentLook.lerp(this.camTargetLook, 0.07);
+          this.camera.lookAt(this.camCurrentLook);
+
+          this.renderer.render(this.scene, this.camera);
+        }
+      };
+
+      /* =========================================================================
+         5. UI HELPERS: SCREENS, TOASTS, MODALS, HUD
+         ========================================================================= */
+      function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add('active');
+        document.getElementById('hover-tooltip').style.display = 'none';
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-600 border-emerald-200 text-white',
+          error: 'bg-rose-600 border-rose-200 text-white',
+          warning: 'bg-amber-500 border-yellow-200 text-amber-950',
+          info: 'bg-sky-600 border-sky-200 text-white'
+        };
+        toast.className = `pointer-auto px-4 py-3 rounded-2xl border-2 font-bold text-sm shadow-xl text-center transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-10px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      function openModal(title, htmlContent) {
+        SoundEngine.click();
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-content').innerHTML = htmlContent;
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function closeModal() {
+        SoundEngine.click();
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      function getMissionStatus(missionId) {
+        if (appState.completedMissions.includes(missionId)) return 'completed';
+        if (missionId === 1 || appState.completedMissions.includes(missionId - 1)) return 'active';
+        return 'locked';
+      }
+
+      function getNextUnlockedMissionId() {
+        for (let i = 1; i <= 5; i++) {
+          if (!appState.completedMissions.includes(i)) return i;
+        }
+        return 5;
+      }
+
+      function updateSoundButtons() {
+        const muted = SoundEngine.muted;
+        const openBtn = document.getElementById('btn-mute-opening');
+        if (openBtn) openBtn.textContent = muted ? 'Aktifkan Suara' : 'Matikan Suara';
+        const iconSound = document.getElementById('icon-sound');
+        if (iconSound) iconSound.textContent = muted ? '🔇' : '🔊';
+      }
+
+      function toggleSound() {
+        SoundEngine.muted = !SoundEngine.muted;
+        appState.muted = SoundEngine.muted;
+        saveState();
+        updateSoundButtons();
+        if (!SoundEngine.muted) SoundEngine.click();
+        showToast(SoundEngine.muted ? '🔇 Suara efek dimatikan' : '🔊 Suara efek diaktifkan', 'info');
+      }
+
+      function updateAllHUD() {
+        const nameEl = document.getElementById('hud-player-name');
+        if (nameEl) nameEl.textContent = appState.playerName || 'Pemburu Muda';
+
+        document.getElementById('hud-points').textContent = appState.points;
+        document.getElementById('hud-keys').textContent = `${appState.completedMissions.length} / 5`;
+        document.getElementById('hud-badges').textContent = `${appState.badges.length} / 5`;
+        document.getElementById('mission-hud-points').textContent = appState.points;
+        document.getElementById('mission-hud-keys').textContent = `${appState.completedMissions.length}/5`;
+
+        // Progress bar (5 misi + 1 evaluasi lulus = 6 langkah)
+        const stepsDone = appState.completedMissions.length + (appState.evalPassed ? 1 : 0);
+        const pct = Math.round((stepsDone / 6) * 100);
+        const pctEl = document.getElementById('hud-progress-pct');
+        const barEl = document.getElementById('hud-progress-bar');
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (barEl) barEl.style.width = `${pct}%`;
+
+        const evalBtn = document.getElementById('btn-open-evaluation');
+        const allDone = appState.completedMissions.length >= 5;
+        evalBtn.disabled = !allDone;
+        if (allDone) {
+          evalBtn.classList.add('pulse-gold');
+        } else {
+          evalBtn.classList.remove('pulse-gold');
+        }
+
+        const treasureBtn = document.getElementById('btn-goto-treasure');
+        if (appState.evalPassed) {
+          treasureBtn.classList.remove('hidden');
+        } else {
+          treasureBtn.classList.add('hidden');
+        }
+
+        renderMissionCards();
+        updateSoundButtons();
+      }
+
+      function renderMissionCards() {
+        const grid = document.getElementById('mission-cards-grid');
+        grid.innerHTML = '';
+
+        MISSIONS.forEach((m) => {
+          const status = getMissionStatus(m.id);
+          const card = document.createElement('button');
+          card.type = 'button';
+
+          let styleClasses = '';
+          let badgeHtml = '';
+          if (status === 'completed') {
+            styleClasses = 'bg-emerald-50 border-emerald-500 hover:bg-emerald-100 text-emerald-950';
+            badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">✅ Selesai</span>';
+          } else if (status === 'active') {
+            styleClasses = 'bg-yellow-50 border-amber-500 hover:bg-yellow-100 text-amber-950 ring-2 ring-amber-400/70';
+            badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-amber-500 text-amber-950 text-[10px] font-bold">⭐ Siap</span>';
+          } else {
+            styleClasses = 'bg-slate-100 border-slate-300 text-slate-500 opacity-75 cursor-not-allowed';
+            badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-slate-400 text-white text-[10px] font-bold">🔒 Terkunci</span>';
+          }
+
+          card.className = `text-left p-2.5 rounded-2xl border-2 transition flex flex-col justify-between gap-1.5 shadow-sm ${styleClasses}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xl">${m.icon}</span>
+              ${badgeHtml}
+            </div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75">${m.code} • ${m.location}</div>
+              <div class="font-display font-bold text-xs sm:text-sm leading-tight mt-0.5">${m.title}</div>
+            </div>
+          `;
+
+          card.addEventListener('click', () => handleMissionCardClick(m.id));
+          grid.appendChild(card);
+        });
+      }
+
+      function handleMissionCardClick(missionId) {
+        const status = getMissionStatus(missionId);
+        if (status === 'locked') {
+          SoundEngine.wrong();
+          showToast(`🔒 Selesaikan Misi ${missionId - 1} terlebih dahulu untuk membuka Misi ${missionId}!`, 'warning');
+          return;
+        }
+        SoundEngine.click();
+        openMission(missionId);
+      }
+
+      /* =========================================================================
+         6. MODALS CONTENT (PETUNJUK, PROFIL, LENCANA, KONFIRMASI RESET)
+         ========================================================================= */
+      function showGuideModal() {
+        openModal('📜 Petunjuk & Tujuan Pembelajaran', `
+          <div class="space-y-3">
+            <div class="bg-amber-100 border-2 border-amber-300 rounded-xl p-3">
+              <h4 class="font-display font-bold text-amber-950 text-base">🗺️ Deskripsi & Alur Petualangan 3D</h4>
+              <p class="text-xs sm:text-sm font-semibold text-amber-900 mt-1">
+                <strong>Petualangan Si Pemburu Harta Karun Perkalian</strong> adalah media belajar 3D interaktif Matematika Kelas VII SMP untuk menguasai Perkalian Bilangan Bulat sambil menjelajahi pulau harta karun.
+              </p>
+              <ol class="list-decimal list-inside mt-2 space-y-1 text-xs sm:text-sm font-semibold text-amber-900">
+                <li>Geser layar untuk memutar Pulau 3D, lalu klik kristal penanda 3D atau kartu misi di bagian bawah.</li>
+                <li>Selesaikan <strong>5 Misi secara berurutan</strong> (Tahap: Pengantar → Materi & Simulator → Tantangan → Klaim Kunci).</li>
+                <li>Setelah 5 kunci terkumpul, selesaikan <strong>Evaluasi Akhir</strong> (skor minimal 70) untuk membuka <strong>Peti Harta Karun Emas!</strong></li>
+              </ol>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3">
+              <h4 class="font-display font-bold text-emerald-950 text-sm sm:text-base mb-1">🎯 6 Tujuan Pembelajaran</h4>
+              <ul class="list-disc list-inside space-y-0.5 text-xs sm:text-sm font-semibold text-emerald-900">
+                <li>Memahami konsep dasar bilangan bulat (positif, nol, dan negatif).</li>
+                <li>Mengidentifikasi karakteristik & membedakan bilangan positif, nol, dan negatif.</li>
+                <li>Memahami konsep perkalian bilangan bulat sebagai penjumlahan berulang.</li>
+                <li>Menentukan hasil operasi perkalian bilangan bulat positif & negatif dengan tepat.</li>
+                <li>Memahami aturan tanda dalam operasi perkalian bilangan bulat.</li>
+                <li>Menyelesaikan permasalahan kontekstual sehari-hari yang melibatkan perkalian bilangan bulat.</li>
+              </ul>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
+              <div class="bg-slate-100 border border-slate-300 rounded-xl p-2 text-center">🔘 Abu-abu: Terkunci</div>
+              <div class="bg-yellow-100 border border-amber-400 rounded-xl p-2 text-center">🌟 Emas: Siap Dikerjakan</div>
+              <div class="bg-emerald-100 border border-emerald-400 rounded-xl p-2 text-center">✅ Hijau: Selesai</div>
+            </div>
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-xl p-3 text-xs sm:text-sm font-semibold text-sky-950">
+              🏆 <strong>Aturan Poin & Lencana:</strong> Setiap misi memberi <strong>+100 s.d. +200 Poin</strong>, <strong>1 Kunci Emas</strong>, dan <strong>1 Lencana</strong>. Progresmu tersimpan otomatis di perangkat ini!
+            </div>
+          </div>
+        `);
+      }
+
+      function showProfileModal() {
+        const safeName = (appState.playerName || 'Pemburu Muda').replace(/"/g, '&quot;');
+        openModal('🎒 Profil Pemburu Harta Karun', `
+          <div class="space-y-4">
+            <div class="bg-amber-100 border-2 border-amber-400 rounded-xl p-4 space-y-2.5">
+              <label for="input-player-name" class="block font-display font-bold text-amber-950 text-base">🤠 Edit Nama Pemburu</label>
+              <div class="flex flex-wrap gap-2">
+                <input id="input-player-name" type="text" maxlength="24" value="${safeName}" placeholder="Masukkan namamu..." class="flex-1 min-w-[170px] px-3.5 py-2 rounded-xl border-2 border-amber-400 bg-white font-bold text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <button id="btn-save-name" class="btn-3d btn-emerald px-4 py-2 rounded-xl text-sm">💾 Simpan Nama</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-yellow-50 border-2 border-amber-300 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-amber-800 uppercase">Poin</div>
+                <div class="font-display text-xl font-bold text-amber-950">${appState.points}</div>
+              </div>
+              <div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-emerald-800 uppercase">Kunci</div>
+                <div class="font-display text-xl font-bold text-emerald-950">${appState.completedMissions.length}/5</div>
+              </div>
+              <div class="bg-sky-50 border-2 border-sky-300 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-sky-800 uppercase">Lencana</div>
+                <div class="font-display text-xl font-bold text-sky-950">${appState.badges.length}/5</div>
+              </div>
+              <div class="bg-purple-50 border-2 border-purple-300 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-purple-800 uppercase">Evaluasi</div>
+                <div class="font-display text-xl font-bold text-purple-950">${appState.evalCompleted ? appState.evalScore : '-'}</div>
+              </div>
+            </div>
+
+            <div class="bg-white border-2 border-amber-200 rounded-xl p-3">
+              <div class="font-display font-bold text-sm text-amber-950 mb-2">🏅 Lencana Diperoleh</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${appState.badges.length > 0
+                  ? MISSIONS.filter((m) => appState.badges.includes(m.badge.name)).map((m) => `<span class="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-400 text-xs font-bold text-amber-950">${m.badge.icon} ${m.badge.name}</span>`).join('')
+                  : '<span class="text-xs font-semibold text-slate-500">Belum ada lencana. Selesaikan Misi 1 untuk mendapatkan lencana pertamamu!</span>'}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-amber-200">
+              <div class="text-xs font-bold text-slate-600">
+                Ingin memulai ulang petualangan dari Misi 1?
+              </div>
+              <button id="btn-trigger-reset" class="btn-3d btn-rose px-4 py-2 rounded-xl text-xs sm:text-sm">
+                🗑️ Reset Progres
+              </button>
+            </div>
+          </div>
+        `);
+
+        const saveBtn = document.getElementById('btn-save-name');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', () => {
+            const inp = document.getElementById('input-player-name');
+            const val = inp ? inp.value.trim() : '';
+            if (!val) {
+              SoundEngine.wrong();
+              showToast('⚠️ Nama tidak boleh kosong!', 'warning');
+              return;
+            }
+            SoundEngine.correct();
+            appState.playerName = val.slice(0, 24);
+            saveState();
+            updateAllHUD();
+            showToast(`🤠 Selamat berpetualang, ${appState.playerName}!`, 'success');
+          });
+        }
+
+        const resetBtn = document.getElementById('btn-trigger-reset');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => showResetConfirmModal());
+        }
+      }
+
+      function showResetConfirmModal() {
+        openModal('⚠️ Konfirmasi Reset Progres', `
+          <div class="text-center space-y-4 py-2">
+            <div class="text-4xl">🗺️</div>
+            <p class="font-bold text-slate-800">Apakah kamu yakin ingin menghapus seluruh progres, poin, kunci, dan lencana untuk memulai petualangan dari awal?</p>
+            <div class="flex justify-center gap-3">
+              <button id="btn-cancel-reset" class="btn-3d btn-sky px-5 py-2.5 rounded-xl text-sm">Batal</button>
+              <button id="btn-confirm-reset" class="btn-3d btn-rose px-5 py-2.5 rounded-xl text-sm">Ya, Reset Sekarang</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('btn-cancel-reset').addEventListener('click', closeModal);
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          resetState();
+          closeModal();
+          goToMap();
+        });
+      }
+
+      function showBadgesModal() {
+        const html = MISSIONS.map((m) => {
+          const owned = appState.badges.includes(m.badge.name);
+          return `
+            <div class="flex items-center gap-3 p-3 rounded-xl border-2 ${owned ? 'bg-yellow-50 border-amber-400' : 'bg-slate-100 border-slate-200 opacity-60'}">
+              <div class="text-3xl">${owned ? m.badge.icon : '🔒'}</div>
+              <div>
+                <div class="font-display font-bold text-sm text-amber-950">${m.badge.name}</div>
+                <div class="text-xs font-semibold text-slate-600">${owned ? `Diperoleh dari ${m.code} (${m.location})` : `Selesaikan ${m.code} untuk membuka`}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        openModal('🏅 Koleksi Lencana Pemburu Harta', `<div class="space-y-2.5">${html}</div>`);
+      }
+
+      /* =========================================================================
+         7. MISSION ENGINE (4-STAGE STRUCTURE PER MISSION)
+         ========================================================================= */
+      let currentMissionId = 1;
+      let currentMissionStep = 0; // 0: Intro, 1: Material+Sim, 2: Activity, 3: Claim
+      let missionActivityPassed = false;
+
+      function openMission(missionId) {
+        currentMissionId = missionId;
+        currentMissionStep = 0;
+        missionActivityPassed = appState.completedMissions.includes(missionId);
+
+        const m = MISSIONS.find((x) => x.id === missionId);
+        document.getElementById('mission-badge-label').textContent = `${m.code} • ${m.location.toUpperCase()}`;
+        document.getElementById('mission-title').textContent = m.title;
+
+        showScreen('screen-mission');
+        World3D.setCameraMode('mission', missionId);
+        renderMissionStep();
+      }
+
+      function renderMissionStep() {
+        const m = MISSIONS.find((x) => x.id === currentMissionId);
+        const body = document.getElementById('mission-body');
+        const prevBtn = document.getElementById('btn-step-prev');
+        const nextBtn = document.getElementById('btn-step-next');
+        const hintEl = document.getElementById('mission-step-hint');
+
+        // Update stepper tabs
+        document.querySelectorAll('.step-tab').forEach((tab) => {
+          const s = Number(tab.dataset.step);
+          tab.className = 'step-tab py-2 px-1.5 sm:px-2 rounded-xl transition text-center cursor-pointer ';
+          if (s === currentMissionStep) {
+            tab.className += 'bg-amber-500 text-amber-950 shadow font-bold';
+          } else if (s < currentMissionStep || (s === 3 && missionActivityPassed)) {
+            tab.className += 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200';
+          } else {
+            tab.className += 'bg-white/60 text-amber-900/70 hover:bg-white';
+          }
+        });
+
+        // Navigation buttons visibility
+        prevBtn.style.visibility = currentMissionStep === 0 ? 'hidden' : 'visible';
+
+        if (currentMissionStep === 0) {
+          // STAGE 1: PENGANTAR & TARGET
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.disabled = false;
+          nextBtn.textContent = 'Buka Materi & Simulasi →';
+          hintEl.textContent = 'Pahami target misi sebelum memulai eksplorasi!';
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex items-start gap-4 bg-gradient-to-r from-amber-100 to-yellow-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5">
+                <div class="text-4xl sm:text-5xl">${m.icon}</div>
+                <div>
+                  <span class="inline-block bg-amber-500 text-amber-950 font-display font-bold text-xs px-3 py-0.5 rounded-full mb-1">${m.location}</span>
+                  <h3 class="font-display text-xl sm:text-2xl font-bold text-amber-950">${m.title}</h3>
+                  <p class="mt-2 text-sm sm:text-base font-semibold text-amber-900 leading-relaxed">${m.intro}</p>
+                </div>
+              </div>
+
+              <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4">
+                <h4 class="font-display font-bold text-emerald-950 flex items-center gap-2">🎯 Target Pembelajaran Misi</h4>
+                <p class="mt-1 text-sm sm:text-base font-semibold text-emerald-900">${m.target}</p>
+              </div>
+
+              <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-extrabold uppercase text-sky-700">Hadiah Penyelesaian Misi</div>
+                  <div class="font-display font-bold text-sky-950 text-base">+${m.pointsReward} Poin • 🗝️ Kunci ${m.id} • ${m.badge.icon} Lencana "${m.badge.name}"</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (currentMissionStep === 1) {
+          // STAGE 2: MATERI & SIMULASI INTERAKTIF
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.disabled = false;
+          nextBtn.textContent = 'Mulai Tantangan →';
+          hintEl.textContent = 'Coba mainkan simulasi di atas agar makin paham!';
+          renderMissionMaterialAndSim(m.id, body);
+        } else if (currentMissionStep === 2) {
+          // STAGE 3: AKTIVITAS / KUIS INTERAKTIF
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.disabled = !missionActivityPassed;
+          nextBtn.textContent = 'Lanjut Klaim Kunci →';
+          hintEl.textContent = missionActivityPassed ? '🎉 Tantangan tuntas! Lanjut klaim hadiahmu!' : 'Selesaikan semua tantangan untuk membuka tahap Klaim Kunci.';
+          renderMissionActivity(m.id, body);
+        } else if (currentMissionStep === 3) {
+          // STAGE 4: RINGKASAN & KLAIM HADIAH
+          nextBtn.style.display = 'none';
+          const alreadyClaimed = appState.completedMissions.includes(m.id);
+          hintEl.textContent = alreadyClaimed ? 'Kunci misi ini sudah kamu miliki!' : 'Klik tombol emas untuk mengklaim hadiah!';
+          body.innerHTML = `
+            <div class="text-center space-y-4 py-2">
+              <div class="text-6xl animate-float">🗝️</div>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-amber-950">Misi ${m.id} Berhasil Ditaklukkan!</h3>
+              <div class="max-w-xl mx-auto bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 text-left">
+                <div class="font-display font-bold text-emerald-950 mb-1">📘 Ringkasan & Refleksi</div>
+                <p class="text-sm sm:text-base font-semibold text-emerald-900">${m.summary}</p>
+              </div>
+              <div class="flex flex-wrap justify-center gap-3">
+                <div class="bg-amber-100 border-2 border-amber-400 px-4 py-2 rounded-xl font-display font-bold text-amber-950">🪙 +${m.pointsReward} Poin</div>
+                <div class="bg-emerald-100 border-2 border-emerald-400 px-4 py-2 rounded-xl font-display font-bold text-emerald-950">🗝️ Kunci ${m.id}</div>
+                <div class="bg-sky-100 border-2 border-sky-400 px-4 py-2 rounded-xl font-display font-bold text-sky-950">${m.badge.icon} ${m.badge.name}</div>
+              </div>
+              <div class="pt-2">
+                ${alreadyClaimed ? `
+                  <button id="btn-after-claim-map" class="btn-3d btn-sky px-6 py-3 rounded-2xl text-base">🗺️ Kembali ke Peta Petualangan</button>
+                ` : `
+                  <button id="btn-claim-reward" class="btn-3d btn-gold px-7 py-3.5 rounded-2xl text-lg pulse-gold">✨ KLAIM KUNCI & LENCANA!</button>
+                `}
+              </div>
+            </div>
+          `;
+
+          const claimBtn = document.getElementById('btn-claim-reward');
+          if (claimBtn) {
+            claimBtn.addEventListener('click', () => {
+              SoundEngine.unlock();
+              ConfettiFX.burst(70);
+              if (!appState.completedMissions.includes(m.id)) {
+                appState.completedMissions.push(m.id);
+                appState.points += m.pointsReward;
+                if (!appState.badges.includes(m.badge.name)) {
+                  appState.badges.push(m.badge.name);
+                }
+                saveState();
+                updateAllHUD();
+                World3D.updateBeaconColors();
+              }
+              showToast(`🗝️ Kunci ${m.id} & Lencana "${m.badge.name}" berhasil diklaim!`, 'success');
+              goToMap();
+            });
+          }
+
+          const backMapBtn = document.getElementById('btn-after-claim-map');
+          if (backMapBtn) backMapBtn.addEventListener('click', () => { SoundEngine.click(); goToMap(); });
+        }
+      }
+
+      /* -------------------------------------------------------------------------
+         STAGE 2: MATERIAL & INTERACTIVE SIMULATORS FOR MISSIONS 1–5
+         ------------------------------------------------------------------------- */
+      function renderMissionMaterialAndSim(missionId, container) {
+        if (missionId === 1) {
+          // MISI 1: Simulator Peti Koin (a peti × b koin)
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Konsep Perkalian sebagai Penjumlahan Berulang</h3>
+                <p class="text-sm sm:text-base font-semibold text-slate-700 mt-1">
+                  Perkalian <strong>a × b</strong> artinya menjumlahkan bilangan <strong>b</strong> secara berulang sebanyak <strong>a</strong> kali.
+                  Contoh: <strong>3 × 4 = 4 + 4 + 4 = 12</strong>.
+                </p>
+              </div>
+
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="font-display font-bold text-amber-950 flex items-center gap-2">🎮 Simulator Peti Koin Harta Karun (a × b)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-sm text-amber-950">
+                      <span>Jumlah Peti (a):</span>
+                      <span id="sim1-a-val" class="text-amber-700 font-display text-base">3</span>
+                    </label>
+                    <input id="sim1-a" type="range" min="1" max="6" value="3" class="w-full mt-2" />
+                  </div>
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-sm text-amber-950">
+                      <span>Koin per Peti (b):</span>
+                      <span id="sim1-b-val" class="text-amber-700 font-display text-base">4</span>
+                    </label>
+                    <input id="sim1-b" type="range" min="1" max="8" value="4" class="w-full mt-2" />
+                  </div>
+                </div>
+
+                <div id="sim1-visual" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+                <div id="sim1-formula" class="bg-emerald-100 border-2 border-emerald-400 rounded-xl p-3 text-center font-display font-bold text-base sm:text-lg text-emerald-950"></div>
+              </div>
+            </div>
+          `;
+
+          const updateSim1 = () => {
+            const a = Number(document.getElementById('sim1-a').value);
+            const b = Number(document.getElementById('sim1-b').value);
+            document.getElementById('sim1-a-val').textContent = a;
+            document.getElementById('sim1-b-val').textContent = b;
+
+            const visual = document.getElementById('sim1-visual');
+            let boxes = '';
+            for (let i = 1; i <= a; i++) {
+              boxes += `
+                <div class="bg-amber-100/80 border-2 border-amber-400 rounded-xl p-2 text-center">
+                  <div class="text-[11px] font-bold text-amber-800 mb-1">🧰 Peti ${i}</div>
+                  <div class="flex flex-wrap justify-center gap-0.5 text-base">${'🪙'.repeat(b)}</div>
+                </div>
+              `;
+            }
+            visual.innerHTML = boxes;
+            const repeated = Array(a).fill(b).join(' + ');
+            document.getElementById('sim1-formula').innerHTML = `${a} × ${b} = <span class="text-amber-800">${repeated}</span> = <span class="text-emerald-700 text-xl">${a * b}</span>`;
+          };
+          document.getElementById('sim1-a').addEventListener('input', updateSim1);
+          document.getElementById('sim1-b').addEventListener('input', updateSim1);
+          updateSim1();
+        } else if (missionId === 2) {
+          // MISI 2: Simulator Elevasi Pulau (-10m s.d. +10m) & Garis Bilangan
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Mengenal Bilangan Bulat</h3>
+                <p class="text-sm sm:text-base font-semibold text-slate-700 mt-1">
+                  Bilangan bulat terdiri atas <strong>Bilangan Negatif</strong> (&lt; 0, di bawah permukaan laut / kiri nol), <strong>Bilangan Nol (0)</strong> sebagai titik acuan (permukaan laut), dan <strong>Bilangan Positif</strong> (&gt; 0, di atas permukaan laut / kanan nol).
+                </p>
+              </div>
+
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="font-display font-bold text-amber-950">⛰️🌊 Simulator Elevasi Pulau & Garis Bilangan (-10m s.d. +10m)</div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                  <!-- Visual Elevasi Vertikal -->
+                  <div class="relative h-44 rounded-2xl overflow-hidden border-2 border-sky-400 flex flex-col">
+                    <div class="flex-1 bg-gradient-to-b from-sky-300 to-emerald-200 flex items-start justify-between p-2 text-[11px] font-bold text-emerald-950">
+                      <span>⛰️ Puncak (+10m)</span>
+                    </div>
+                    <div class="h-0.5 bg-amber-500 relative">
+                      <span class="absolute right-1 -top-3 bg-amber-400 text-amber-950 text-[10px] font-bold px-1.5 rounded">0m Laut</span>
+                    </div>
+                    <div class="flex-1 bg-gradient-to-b from-cyan-500 to-blue-900 flex items-end justify-between p-2 text-[11px] font-bold text-sky-100">
+                      <span>🤿 Dasar Laut (-10m)</span>
+                    </div>
+                    <div id="sim2-elev-dot" class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-150 bg-yellow-300 border-2 border-amber-900 px-2 py-0.5 rounded-full font-display font-bold text-xs text-amber-950 shadow-lg" style="top: 50%;">
+                      🤠 0m
+                    </div>
+                  </div>
+
+                  <!-- Garis Bilangan & Slider -->
+                  <div class="sm:col-span-2 space-y-3">
+                    <div class="relative pt-8 pb-3 px-2 overflow-x-auto">
+                      <div class="min-w-[300px]">
+                        <div class="h-2 bg-slate-300 rounded-full relative">
+                          <div id="sim2-marker" class="absolute -top-7 -translate-x-1/2 transition-all duration-150 flex flex-col items-center" style="left: 50%;">
+                            <span class="bg-amber-500 text-amber-950 font-display font-bold text-xs px-2 py-0.5 rounded-full shadow">0</span>
+                            <span class="text-base leading-none">📍</span>
+                          </div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-bold text-slate-600 mt-2">
+                          ${[-10, -5, 0, 5, 10].map((n) => `<span>${n > 0 ? '+' + n : n}</span>`).join('')}
+                        </div>
+                      </div>
+                    </div>
+                    <input id="sim2-slider" type="range" min="-10" max="10" value="0" class="w-full" />
+                    <div id="sim2-info" class="rounded-xl p-3 border-2 font-bold text-xs sm:text-sm"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const updateSim2 = () => {
+            const val = Number(document.getElementById('sim2-slider').value);
+            const pctX = ((val + 10) / 20) * 100;
+            const pctY = ((10 - val) / 20) * 84 + 8;
+
+            const marker = document.getElementById('sim2-marker');
+            marker.style.left = `${pctX}%`;
+            marker.querySelector('span').textContent = val > 0 ? `+${val}` : `${val}`;
+
+            const elevDot = document.getElementById('sim2-elev-dot');
+            elevDot.style.top = `${pctY}%`;
+            elevDot.textContent = `${val < 0 ? '🤿' : val === 0 ? '🚤' : '⛰️'} ${val > 0 ? '+' + val : val}m`;
+
+            const info = document.getElementById('sim2-info');
+            if (val < 0) {
+              info.className = 'rounded-xl p-3 border-2 bg-rose-50 border-rose-300 text-rose-950 font-bold text-xs sm:text-sm';
+              info.innerHTML = `🔴 <strong>Bilangan Negatif (${val})</strong>: Berada ${Math.abs(val)}m di bawah permukaan laut (kiri nol pada garis bilangan).`;
+            } else if (val === 0) {
+              info.className = 'rounded-xl p-3 border-2 bg-amber-50 border-amber-300 text-amber-950 font-bold text-xs sm:text-sm';
+              info.innerHTML = `🟡 <strong>Bilangan Nol (0)</strong>: Tepat di permukaan laut — batas pemisah antara bilangan negatif dan positif.`;
+            } else {
+              info.className = 'rounded-xl p-3 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 font-bold text-xs sm:text-sm';
+              info.innerHTML = `🟢 <strong>Bilangan Positif (+${val})</strong>: Berada ${val}m di atas permukaan laut (kanan nol pada garis bilangan).`;
+            }
+          };
+          document.getElementById('sim2-slider').addEventListener('input', updateSim2);
+          updateSim2();
+        } else if (missionId === 3) {
+          // MISI 3: Simulator Kompas Arah & Langkah di Garis Bilangan
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Aturan Tanda Perkalian Bilangan Bulat</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-center font-display font-bold text-sm">
+                  <div class="bg-emerald-100 border border-emerald-400 p-2 rounded-xl text-emerald-950">(+) × (+) = (+)</div>
+                  <div class="bg-rose-100 border border-rose-400 p-2 rounded-xl text-rose-950">(+) × (-) = (-)</div>
+                  <div class="bg-rose-100 border border-rose-400 p-2 rounded-xl text-rose-950">(-) × (+) = (-)</div>
+                  <div class="bg-emerald-100 border border-emerald-400 p-2 rounded-xl text-emerald-950">(-) × (-) = (+)</div>
+                </div>
+              </div>
+
+              <div class="bg-slate-800 border-4 border-amber-500 rounded-2xl p-4 text-amber-50 space-y-4 shadow-inner">
+                <div class="font-display font-bold text-amber-300 text-center text-base sm:text-lg">🧭 Simulator Kompas Arah & Langkah di Garis Bilangan</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+                  <div class="bg-slate-900/70 p-3 rounded-xl border border-amber-500/40">
+                    <div class="text-xs font-bold text-amber-300 mb-2">Angka 1 (Arah Hadap Pemburu):</div>
+                    <div class="flex justify-center gap-2">
+                      <button type="button" data-f1="+" class="sim3-f1 btn-3d btn-emerald px-3 py-1.5 rounded-lg text-xs sm:text-sm">(+) Hadap Kanan ➡️</button>
+                      <button type="button" data-f1="-" class="sim3-f1 btn-3d btn-rose px-3 py-1.5 rounded-lg text-xs sm:text-sm">(-) Hadap Kiri ⬅️</button>
+                    </div>
+                  </div>
+                  <div class="bg-slate-900/70 p-3 rounded-xl border border-amber-500/40">
+                    <div class="text-xs font-bold text-amber-300 mb-2">Angka 2 (Gerakan 2 Langkah × 3):</div>
+                    <div class="flex justify-center gap-2">
+                      <button type="button" data-f2="+" class="sim3-f2 btn-3d btn-emerald px-3 py-1.5 rounded-lg text-xs sm:text-sm">(+) Jalan Maju</button>
+                      <button type="button" data-f2="-" class="sim3-f2 btn-3d btn-rose px-3 py-1.5 rounded-lg text-xs sm:text-sm">(-) Jalan Mundur</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Garis Bilangan Visual (-6 s.d. +6) -->
+                <div class="bg-slate-900/80 rounded-xl p-3 border border-amber-400/30">
+                  <div class="relative pt-8 pb-2 px-4">
+                    <div class="h-2 bg-slate-600 rounded-full relative">
+                      <div id="sim3-hero-pos" class="absolute -top-7 -translate-x-1/2 transition-all duration-300 flex flex-col items-center" style="left: 50%;">
+                        <span id="sim3-hero-badge" class="bg-yellow-400 text-amber-950 font-display font-bold text-xs px-2 py-0.5 rounded-full">+6</span>
+                        <span class="text-lg leading-none">🤠</span>
+                      </div>
+                    </div>
+                    <div class="flex justify-between text-[11px] font-bold text-amber-200 mt-2">
+                      <span>-6</span><span>-4</span><span>-2</span><span class="text-yellow-300">0</span><span>+2</span><span>+4</span><span>+6</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sim3-output" class="bg-amber-950/80 border-2 border-amber-400 rounded-xl p-3 text-center"></div>
+              </div>
+            </div>
+          `;
+
+          let f1 = '+';
+          let f2 = '+';
+          const updateSim3 = () => {
+            document.querySelectorAll('.sim3-f1').forEach((b) => {
+              b.style.outline = b.dataset.f1 === f1 ? '3px solid #fef08a' : 'none';
+            });
+            document.querySelectorAll('.sim3-f2').forEach((b) => {
+              b.style.outline = b.dataset.f2 === f2 ? '3px solid #fef08a' : 'none';
+            });
+            const a = f1 === '+' ? 2 : -2;
+            const b = f2 === '+' ? 3 : -3;
+            const prod = a * b; // +6 or -6
+            const posPct = prod > 0 ? 96 : 4;
+            document.getElementById('sim3-hero-pos').style.left = `${posPct}%`;
+            document.getElementById('sim3-hero-badge').textContent = prod > 0 ? `+${prod}` : `${prod}`;
+
+            const dirText = f1 === '+' ? 'menghadap KANAN' : 'menghadap KIRI';
+            const moveText = f2 === '+' ? 'melangkah MAJU' : 'melangkah MUNDUR';
+            const endSide = prod > 0 ? 'sisi POSITIF (+6)' : 'sisi NEGATIF (-6)';
+            document.getElementById('sim3-output').innerHTML = `
+              <div class="font-display text-lg sm:text-xl font-bold text-yellow-300">(${f1}) × (${f2}) = ${prod > 0 ? 'POSITIF (+)' : 'NEGATIF (-)'} • Contoh: (${a}) × (${b}) = ${prod}</div>
+              <div class="text-xs sm:text-sm font-bold text-amber-100 mt-1">Pemburu ${dirText} lalu ${moveText}, sehingga tiba di ${endSide}!</div>
+            `;
+          };
+
+          document.querySelectorAll('.sim3-f1').forEach((b) => b.addEventListener('click', () => { SoundEngine.click(); f1 = b.dataset.f1; updateSim3(); }));
+          document.querySelectorAll('.sim3-f2').forEach((b) => b.addEventListener('click', () => { SoundEngine.click(); f2 = b.dataset.f2; updateSim3(); }));
+          updateSim3();
+        } else if (missionId === 4) {
+          // MISI 4: Kalkulator Langkah Perkalian Bilangan Bulat (-9 s.d. 9) + Sifat Nol & Satu
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Langkah Perkalian & Sifat Nol / Satu</h3>
+                <ul class="list-disc list-inside text-sm font-semibold text-slate-700 mt-1 space-y-0.5">
+                  <li><strong>Langkah:</strong> (1) Cek tanda hasil, (2) Kalikan nilai angkanya, (3) Gabungkan hasilnya.</li>
+                  <li><strong>Sifat Nol:</strong> Setiap bilangan dikali <strong>0</strong> hasilnya <strong>0</strong> (a × 0 = 0).</li>
+                  <li><strong>Sifat Identitas (Satu):</strong> Setiap bilangan dikali <strong>1</strong> hasilnya bilangan itu sendiri (a × 1 = a).</li>
+                </ul>
+              </div>
+
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="font-display font-bold text-amber-950">🧮 Kalkulator Langkah Perkalian (-9 s.d. 9)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-sm"><span>Bilangan Pertama:</span><span id="sim4-a-val" class="font-display text-amber-800">-6</span></label>
+                    <input id="sim4-a" type="range" min="-9" max="9" value="-6" class="w-full mt-2" />
+                  </div>
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-sm"><span>Bilangan Kedua:</span><span id="sim4-b-val" class="font-display text-amber-800">4</span></label>
+                    <input id="sim4-b" type="range" min="-9" max="9" value="4" class="w-full mt-2" />
+                  </div>
+                </div>
+                <div id="sim4-steps" class="space-y-2"></div>
+              </div>
+            </div>
+          `;
+
+          const updateSim4 = () => {
+            const a = Number(document.getElementById('sim4-a').value);
+            const b = Number(document.getElementById('sim4-b').value);
+            document.getElementById('sim4-a-val').textContent = a;
+            document.getElementById('sim4-b-val').textContent = b;
+
+            const fmt = (n) => (n < 0 ? `(${n})` : `${n}`);
+            const prod = a * b;
+            let step1 = '';
+            let specialNote = '';
+            if (a === 0 || b === 0) {
+              step1 = 'Sifat Nol: Salah satu bilangan adalah 0, sehingga hasilnya langsung 0.';
+              specialNote = '✨ Sifat Nol Aktif (a × 0 = 0)';
+            } else if (a === 1 || b === 1) {
+              step1 = `Tanda ${(a > 0 && b > 0) || (a < 0 && b < 0) ? 'SAMA → Positif (+)' : 'BERBEDA → Negatif (-)'}.`;
+              specialNote = '✨ Sifat Identitas Satu Aktif (a × 1 = a)';
+            } else if ((a > 0 && b > 0) || (a < 0 && b < 0)) {
+              step1 = `Tanda SAMA (${a > 0 ? '+' : '-'} dan ${b > 0 ? '+' : '-'}) → Hasil bertanda POSITIF (+).`;
+            } else {
+              step1 = `Tanda BERBEDA (${a > 0 ? '+' : '-'} dan ${b > 0 ? '+' : '-'}) → Hasil bertanda NEGATIF (-).`;
+            }
+
+            document.getElementById('sim4-steps').innerHTML = `
+              <div class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sm font-bold text-sky-950">1️⃣ Cek Tanda: ${step1}</div>
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-sm font-bold text-amber-950">2️⃣ Kalikan Nilai: ${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(prod)}</div>
+              <div class="bg-emerald-100 border-2 border-emerald-400 rounded-xl p-3 text-center">
+                <div class="font-display text-xl font-bold text-emerald-950">3️⃣ Hasil Akhir: ${fmt(a)} × ${fmt(b)} = ${prod}</div>
+                ${specialNote ? `<div class="text-xs font-bold text-emerald-800 mt-1">${specialNote}</div>` : ''}
+              </div>
+            `;
+          };
+          document.getElementById('sim4-a').addEventListener('input', updateSim4);
+          document.getElementById('sim4-b').addEventListener('input', updateSim4);
+          updateSim4();
+        } else if (missionId === 5) {
+          // MISI 5: Simulator Kontekstual Penyelam & Suhu Gua
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Pemodelan Masalah Nyata dengan Perkalian Bilangan Bulat</h3>
+                <p class="text-sm font-semibold text-slate-700 mt-1">
+                  Ubah kata kunci <strong>turun/menyelam/mendingin</strong> menjadi bilangan <strong>negatif (-)</strong> dan <strong>naik/memanas/benar</strong> menjadi <strong>positif (+)</strong>, lalu kalikan dengan jumlah waktu/kejadian!
+                </p>
+              </div>
+
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-display font-bold text-amber-950">🎮 Simulator Kontekstual Dunia Nyata</div>
+                  <div class="flex gap-2">
+                    <button type="button" id="sim5-mode-diver" class="btn-3d btn-sky px-3 py-1.5 rounded-xl text-xs">🤿 Penyelam Laut</button>
+                    <button type="button" id="sim5-mode-temp" class="btn-3d btn-wood px-3 py-1.5 rounded-xl text-xs">🌡️ Suhu Gua</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-xs sm:text-sm"><span id="sim5-rate-label">Laju Perubahan (m/menit):</span><span id="sim5-rate-val" class="font-display text-amber-800">-3</span></label>
+                    <input id="sim5-rate" type="range" min="-5" max="5" value="-3" class="w-full mt-2" />
+                  </div>
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-xs sm:text-sm"><span id="sim5-time-label">Lama Waktu (menit):</span><span id="sim5-time-val" class="font-display text-amber-800">4</span></label>
+                    <input id="sim5-time" type="range" min="1" max="8" value="4" class="w-full mt-2" />
+                  </div>
+                </div>
+
+                <div id="sim5-output" class="bg-sky-50 border-2 border-sky-300 rounded-xl p-4 text-center space-y-1"></div>
+              </div>
+            </div>
+          `;
+
+          let sim5Mode = 'diver';
+          const updateSim5 = () => {
+            const rate = Number(document.getElementById('sim5-rate').value);
+            const time = Number(document.getElementById('sim5-time').value);
+            document.getElementById('sim5-rate-val').textContent = rate > 0 ? `+${rate}` : `${rate}`;
+            document.getElementById('sim5-time-val').textContent = time;
+
+            const total = time * rate;
+            const out = document.getElementById('sim5-output');
+            if (sim5Mode === 'diver') {
+              document.getElementById('sim5-rate-label').textContent = 'Laju Penyelam (m/menit):';
+              document.getElementById('sim5-time-label').textContent = 'Lama Waktu (menit):';
+              const action = rate < 0 ? `menyelam turun ${Math.abs(rate)} m` : rate > 0 ? `naik ${rate} m` : 'diam (0 m)';
+              out.innerHTML = `
+                <div class="text-sm font-bold text-sky-950">🤿 Penyelam ${action} setiap menit selama ${time} menit dari 0 m.</div>
+                <div class="font-display text-xl font-bold text-amber-950">Model: ${time} × (${rate}) = ${total} meter</div>
+                <div class="text-xs sm:text-sm font-bold text-emerald-800">Artinya: ${total < 0 ? `${Math.abs(total)} meter di bawah permukaan laut` : total > 0 ? `${total} meter di atas permukaan laut` : 'tetap di permukaan laut (0 m)'}.</div>
+              `;
+            } else {
+              document.getElementById('sim5-rate-label').textContent = 'Perubahan Suhu (°C/jam):';
+              document.getElementById('sim5-time-label').textContent = 'Lama Waktu (jam):';
+              const action = rate < 0 ? `turun ${Math.abs(rate)}°C` : rate > 0 ? `naik ${rate}°C` : 'tetap 0°C';
+              out.innerHTML = `
+                <div class="text-sm font-bold text-sky-950">🌡️ Suhu gua mulai dari 0°C lalu ${action} setiap jam selama ${time} jam.</div>
+                <div class="font-display text-xl font-bold text-amber-950">Model: ${time} × (${rate}) = ${total}°C</div>
+                <div class="text-xs sm:text-sm font-bold text-emerald-800">Suhu akhir di dalam gua menjadi ${total}°C.</div>
+              `;
+            }
+          };
+
+          document.getElementById('sim5-mode-diver').addEventListener('click', () => { SoundEngine.click(); sim5Mode = 'diver'; updateSim5(); });
+          document.getElementById('sim5-mode-temp').addEventListener('click', () => { SoundEngine.click(); sim5Mode = 'temp'; updateSim5(); });
+          document.getElementById('sim5-rate').addEventListener('input', updateSim5);
+          document.getElementById('sim5-time').addEventListener('input', updateSim5);
+          updateSim5();
+        }
+      }
+
+      /* -------------------------------------------------------------------------
+         STAGE 3: INTERACTIVE ACTIVITIES / QUIZZES FOR MISSIONS 1–5
+         ------------------------------------------------------------------------- */
+      function markMissionActivityComplete() {
+        missionActivityPassed = true;
+        SoundEngine.unlock();
+        const nextBtn = document.getElementById('btn-step-next');
+        if (nextBtn) nextBtn.disabled = false;
+        const hintEl = document.getElementById('mission-step-hint');
+        if (hintEl) hintEl.textContent = '🎉 Semua tantangan selesai! Klik "Lanjut Klaim Kunci"!';
+        showToast('🎉 Hebat! Semua tantangan misi ini berhasil kamu selesaikan!', 'success');
+      }
+
+      function renderMissionActivity(missionId, container) {
+        if (missionId === 1) {
+          // MISI 1: Matching Pasangan Penjumlahan Berulang & Perkalian + 2 Soal Isian Singkat
+          const pairs = [
+            { id: 'm1p1', left: '4 + 4 + 4', right: '3 × 4 = 12' },
+            { id: 'm1p2', left: '5 + 5 + 5 + 5', right: '4 × 5 = 20' },
+            { id: 'm1p3', left: '7 + 7', right: '2 × 7 = 14' }
+          ];
+          const shuffledRight = [pairs[1], pairs[2], pairs[0]];
+          const matched = {};
+          let selLeft = null;
+          let matchDone = false;
+          const shortSolved = { s1: false, s2: false };
+
+          const checkAllM1 = () => {
+            if (matchDone && shortSolved.s1 && shortSolved.s2 && !missionActivityPassed) {
+              markMissionActivityComplete();
+            }
+          };
+
+          container.innerHTML = `
+            <div class="space-y-5">
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-display font-bold text-amber-950">A. Cocokkan Penjumlahan Berulang & Perkalian</h4>
+                  <span id="m1a-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0/3 Cocok</span>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600">Klik kotak di kiri, lalu klik bentuk perkalian yang cocok di kanan.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div id="m1-left" class="space-y-2"></div>
+                  <div id="m1-right" class="space-y-2"></div>
+                </div>
+                <div id="m1a-fb" class="text-xs sm:text-sm font-bold"></div>
+              </div>
+
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                <h4 class="font-display font-bold text-amber-950">B. Tantangan Isian Singkat Peti Koin</h4>
+                <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+                  <div class="text-sm font-bold text-slate-800">1. Di dermaga ada 6 peti kayu. Setiap peti berisi 7 koin emas. Total koin emas seluruhnya adalah ...</div>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="m1-in-1" type="text" inputmode="numeric" placeholder="Ketik angka..." class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border-2 border-amber-400 font-bold" />
+                    <button type="button" id="m1-chk-1" class="btn-3d btn-sky px-4 py-1.5 rounded-xl text-xs sm:text-sm">✓ Cek</button>
+                  </div>
+                  <div id="m1-fb-1" class="text-xs font-bold"></div>
+                </div>
+                <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+                  <div class="text-sm font-bold text-slate-800">2. Hitunglah hasil dari 8 × 5 = ...</div>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="m1-in-2" type="text" inputmode="numeric" placeholder="Ketik angka..." class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border-2 border-amber-400 font-bold" />
+                    <button type="button" id="m1-chk-2" class="btn-3d btn-sky px-4 py-1.5 rounded-xl text-xs sm:text-sm">✓ Cek</button>
+                  </div>
+                  <div id="m1-fb-2" class="text-xs font-bold"></div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const renderM1Match = () => {
+            const lBox = document.getElementById('m1-left');
+            const rBox = document.getElementById('m1-right');
+            lBox.innerHTML = '';
+            rBox.innerHTML = '';
+            pairs.forEach((p) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const isM = !!matched[p.id];
+              const isS = selLeft === p.id;
+              btn.disabled = isM;
+              btn.className = `w-full p-2.5 rounded-xl border-2 font-display font-bold text-sm transition cursor-pointer ${isM ? 'bg-emerald-100 border-emerald-400 text-emerald-900' : isS ? 'bg-amber-400 border-amber-700 text-amber-950' : 'bg-amber-50 border-amber-300 hover:bg-amber-100'}`;
+              btn.textContent = isM ? `✅ ${p.left}` : p.left;
+              btn.addEventListener('click', () => { SoundEngine.click(); selLeft = p.id; renderM1Match(); });
+              lBox.appendChild(btn);
+            });
+            shuffledRight.forEach((p) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const isM = !!matched[p.id];
+              btn.disabled = isM;
+              btn.className = `w-full p-2.5 rounded-xl border-2 font-display font-bold text-sm transition cursor-pointer ${isM ? 'bg-emerald-100 border-emerald-400 text-emerald-900' : 'bg-sky-50 border-sky-300 hover:bg-sky-100 text-sky-950'}`;
+              btn.textContent = isM ? `✅ ${p.right}` : p.right;
+              btn.addEventListener('click', () => {
+                if (!selLeft) { showToast('Pilih dulu kotak di sebelah kiri!', 'warning'); return; }
+                const fb = document.getElementById('m1a-fb');
+                if (selLeft === p.id) {
+                  SoundEngine.correct();
+                  matched[p.id] = true;
+                  selLeft = null;
+                  const c = Object.keys(matched).length;
+                  document.getElementById('m1a-status').textContent = `${c}/3 Cocok`;
+                  fb.innerHTML = '<span class="text-emerald-700">✅ Pasangan cocok!</span>';
+                  if (c === 3) { matchDone = true; checkAllM1(); }
+                  renderM1Match();
+                } else {
+                  SoundEngine.wrong();
+                  fb.innerHTML = '<span class="text-rose-600">❌ Belum cocok. Hitung berapa kali angkanya dijumlahkan!</span>';
+                }
+              });
+              rBox.appendChild(btn);
+            });
+          };
+          renderM1Match();
+
+          const bindShort = (num, ans, hint) => {
+            document.getElementById(`m1-chk-${num}`).addEventListener('click', () => {
+              const inp = document.getElementById(`m1-in-${num}`);
+              const fb = document.getElementById(`m1-fb-${num}`);
+              const raw = inp.value.trim();
+              if (raw === '' || isNaN(Number(raw))) {
+                SoundEngine.wrong();
+                fb.innerHTML = '<span class="text-amber-700">⚠️ Masukkan jawaban berupa angka ya!</span>';
+                return;
+              }
+              if (Number(raw) === ans) {
+                SoundEngine.correct();
+                shortSolved[`s${num}`] = true;
+                inp.disabled = true;
+                inp.classList.add('bg-emerald-50', 'border-emerald-500');
+                fb.innerHTML = `<span class="text-emerald-700">✅ Benar! Jawabannya ${ans}.</span>`;
+                checkAllM1();
+              } else {
+                SoundEngine.wrong();
+                fb.innerHTML = `<span class="text-rose-600">❌ Belum tepat! Petunjuk: ${hint}</span>`;
+              }
+            });
+          };
+          bindShort(1, 42, '6 peti × 7 koin = 7 + 7 + 7 + 7 + 7 + 7.');
+          bindShort(2, 40, 'Jumlahkan angka 5 sebanyak 8 kali.');
+        } else if (missionId === 2) {
+          // MISI 2: Simulator Garis Bilangan Interaktif (-10 s.d. +10)
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Mengenal Bilangan Bulat</h3>
+                <p class="text-sm sm:text-base font-semibold text-slate-700 mt-1">
+                  Bilangan bulat terdiri atas <strong>Bilangan Bulat Negatif</strong> (&lt; 0, di sebelah kiri nol), <strong>Bilangan Nol (0)</strong> sebagai titik pusat, dan <strong>Bilangan Bulat Positif</strong> (&gt; 0, di sebelah kanan nol).
+                </p>
+              </div>
+
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="font-display font-bold text-amber-950">🧭 Simulator Garis Bilangan Interaktif (-10 sampai +10)</div>
+
+                <div class="relative pt-8 pb-4 px-2 overflow-x-auto">
+                  <div class="min-w-[460px]">
+                    <div class="h-2 bg-slate-300 rounded-full relative flex items-center justify-between">
+                      <div id="sim2-marker" class="absolute -top-7 -translate-x-1/2 transition-all duration-150 flex flex-col items-center" style="left: 50%;">
+                        <span class="bg-amber-500 text-amber-950 font-display font-bold text-xs px-2 py-0.5 rounded-full shadow">0</span>
+                        <span class="text-lg leading-none">📍</span>
+                      </div>
+                    </div>
+                    <div class="flex justify-between text-[11px] font-bold text-slate-600 mt-2">
+                      ${Array.from({ length: 11 }, (_, i) => -10 + i * 2).map((n) => `<span>${n}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <input id="sim2-slider" type="range" min="-10" max="10" value="0" class="w-full" />
+                </div>
+
+                <div id="sim2-info" class="rounded-xl p-3.5 border-2 font-bold text-sm sm:text-base"></div>
+              </div>
+            </div>
+          `;
+
+          const updateSim2 = () => {
+            const val = Number(document.getElementById('sim2-slider').value);
+            const pct = ((val + 10) / 20) * 100;
+            const marker = document.getElementById('sim2-marker');
+            marker.style.left = `${pct}%`;
+            marker.querySelector('span').textContent = val > 0 ? `+${val}` : `${val}`;
+
+            const info = document.getElementById('sim2-info');
+            if (val < 0) {
+              info.className = 'rounded-xl p-3.5 border-2 bg-rose-50 border-rose-300 text-rose-950 font-bold text-sm sm:text-base';
+              info.innerHTML = `🔴 <strong>Bilangan Negatif (${val})</strong>: Berada ${Math.abs(val)} satuan di sebelah <strong>KIRI</strong> nol. Contoh nyata: Kedalaman ${Math.abs(val)} meter di bawah permukaan laut atau suhu ${val}°C (dingin).`;
+            } else if (val === 0) {
+              info.className = 'rounded-xl p-3.5 border-2 bg-amber-50 border-amber-300 text-amber-950 font-bold text-sm sm:text-base';
+              info.innerHTML = `🟡 <strong>Bilangan Nol (0)</strong>: Titik tengah pemisah antara bilangan negatif dan positif. Contoh nyata: Tepat di permukaan laut (0 m) atau titik beku air (0°C).`;
+            } else {
+              info.className = 'rounded-xl p-3.5 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 font-bold text-sm sm:text-base';
+              info.innerHTML = `🟢 <strong>Bilangan Positif (+${val})</strong>: Berada ${val} satuan di sebelah <strong>KANAN</strong> nol. Contoh nyata: Ketinggian ${val} meter di atas permukaan laut atau suhu ${val}°C.`;
+            }
+          };
+          document.getElementById('sim2-slider').addEventListener('input', updateSim2);
+          updateSim2();
+        } else if (missionId === 3) {
+          // MISI 3: Mesin Batu Kuno Aturan Tanda
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Aturan Tanda Perkalian Bilangan Bulat</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-center font-display font-bold text-sm">
+                  <div class="bg-emerald-100 border border-emerald-400 p-2 rounded-xl text-emerald-950">(+) × (+) = (+)</div>
+                  <div class="bg-rose-100 border border-rose-400 p-2 rounded-xl text-rose-950">(+) × (-) = (-)</div>
+                  <div class="bg-rose-100 border border-rose-400 p-2 rounded-xl text-rose-950">(-) × (+) = (-)</div>
+                  <div class="bg-emerald-100 border border-emerald-400 p-2 rounded-xl text-emerald-950">(-) × (-) = (+)</div>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-amber-900 mt-2">✨ Ingat juga: Bilangan apa pun jika dikalikan <strong>0</strong> hasilnya selalu <strong>0</strong>!</p>
+              </div>
+
+              <div class="bg-slate-800 border-4 border-amber-500 rounded-2xl p-4 text-amber-50 space-y-4 shadow-inner">
+                <div class="font-display font-bold text-amber-300 text-center text-base sm:text-lg">🏛️ Mesin Batu Kuno Aturan Tanda</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center text-center">
+                  <div class="bg-slate-900/70 p-3 rounded-xl border border-amber-500/40">
+                    <div class="text-xs font-bold text-amber-300 mb-2">Pilih Tanda Faktor 1</div>
+                    <div class="flex justify-center gap-2">
+                      <button type="button" data-f1="+" class="sim3-f1 btn-3d btn-emerald px-3 py-1.5 rounded-lg text-sm">+</button>
+                      <button type="button" data-f1="-" class="sim3-f1 btn-3d btn-rose px-3 py-1.5 rounded-lg text-sm">-</button>
+                      <button type="button" data-f1="0" class="sim3-f1 btn-3d btn-gold px-3 py-1.5 rounded-lg text-sm">0</button>
+                    </div>
+                  </div>
+                  <div class="font-display text-3xl font-bold text-amber-400">×</div>
+                  <div class="bg-slate-900/70 p-3 rounded-xl border border-amber-500/40">
+                    <div class="text-xs font-bold text-amber-300 mb-2">Pilih Tanda Faktor 2</div>
+                    <div class="flex justify-center gap-2">
+                      <button type="button" data-f2="+" class="sim3-f2 btn-3d btn-emerald px-3 py-1.5 rounded-lg text-sm">+</button>
+                      <button type="button" data-f2="-" class="sim3-f2 btn-3d btn-rose px-3 py-1.5 rounded-lg text-sm">-</button>
+                      <button type="button" data-f2="0" class="sim3-f2 btn-3d btn-gold px-3 py-1.5 rounded-lg text-sm">0</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="sim3-output" class="bg-amber-950/80 border-2 border-amber-400 rounded-xl p-4 text-center"></div>
+              </div>
+            </div>
+          `;
+
+          let f1 = '+';
+          let f2 = '-';
+          const updateSim3 = () => {
+            document.querySelectorAll('.sim3-f1').forEach((b) => {
+              b.style.outline = b.dataset.f1 === f1 ? '3px solid #fef08a' : 'none';
+            });
+            document.querySelectorAll('.sim3-f2').forEach((b) => {
+              b.style.outline = b.dataset.f2 === f2 ? '3px solid #fef08a' : 'none';
+            });
+            const out = document.getElementById('sim3-output');
+            let resSign = '';
+            let ruleText = '';
+            let example = '';
+            if (f1 === '0' || f2 === '0') {
+              resSign = 'NOL (0)';
+              ruleText = 'Setiap bilangan yang dikalikan 0 selalu menghasilkan 0.';
+              example = `${f1 === '0' ? '0' : f1 === '+' ? '5' : '(-5)'} × ${f2 === '0' ? '0' : f2 === '+' ? '4' : '(-4)'} = 0`;
+            } else if (f1 === f2) {
+              resSign = 'POSITIF (+)';
+              ruleText = 'Tanda SAMA menghasilkan POSITIF (+).';
+              example = f1 === '+' ? '5 × 4 = 20' : '(-5) × (-4) = 20';
+            } else {
+              resSign = 'NEGATIF (-)';
+              ruleText = 'Tanda BERBEDA menghasilkan NEGATIF (-).';
+              example = f1 === '+' ? '5 × (-4) = -20' : '(-5) × 4 = -20';
+            }
+            out.innerHTML = `
+              <div class="font-display text-xl sm:text-2xl font-bold text-yellow-300">(${f1}) × (${f2}) = ${resSign}</div>
+              <div class="text-sm font-bold text-amber-100 mt-1">${ruleText}</div>
+              <div class="inline-block mt-2 bg-slate-900 px-3 py-1 rounded-lg text-sm font-bold text-emerald-300">Contoh: ${example}</div>
+            `;
+          };
+
+          document.querySelectorAll('.sim3-f1').forEach((b) => b.addEventListener('click', () => { SoundEngine.click(); f1 = b.dataset.f1; updateSim3(); }));
+          document.querySelectorAll('.sim3-f2').forEach((b) => b.addEventListener('click', () => { SoundEngine.click(); f2 = b.dataset.f2; updateSim3(); }));
+          updateSim3();
+        } else if (missionId === 4) {
+          // MISI 4: Kalkulator Langkah Perkalian Interaktif
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 2 Langkah Jitu Perkalian Bilangan Bulat</h3>
+                <ol class="list-decimal list-inside text-sm sm:text-base font-semibold text-slate-700 mt-1 space-y-1">
+                  <li><strong>Tentukan Tanda Hasilnya</strong> (sama → positif, beda → negatif, ada nol → 0).</li>
+                  <li><strong>Kalikan Nilai Angkanya</strong> seperti perkalian biasa, lalu gabungkan dengan tandanya.</li>
+                </ol>
+              </div>
+
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="font-display font-bold text-amber-950">🧮 Kalkulator Langkah Perkalian Interaktif</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-sm"><span>Bilangan Pertama:</span><span id="sim4-a-val" class="font-display text-amber-800">-6</span></label>
+                    <input id="sim4-a" type="range" min="-10" max="10" value="-6" class="w-full mt-2" />
+                  </div>
+                  <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                    <label class="flex justify-between font-bold text-sm"><span>Bilangan Kedua:</span><span id="sim4-b-val" class="font-display text-amber-800">4</span></label>
+                    <input id="sim4-b" type="range" min="-10" max="10" value="4" class="w-full mt-2" />
+                  </div>
+                </div>
+                <div id="sim4-steps" class="space-y-2"></div>
+              </div>
+            </div>
+          `;
+
+          const updateSim4 = () => {
+            const a = Number(document.getElementById('sim4-a').value);
+            const b = Number(document.getElementById('sim4-b').value);
+            document.getElementById('sim4-a-val').textContent = a;
+            document.getElementById('sim4-b-val').textContent = b;
+
+            const fmt = (n) => (n < 0 ? `(${n})` : `${n}`);
+            const prod = a * b;
+            let step1 = '';
+            if (a === 0 || b === 0) {
+              step1 = 'Salah satu bilangan adalah 0, sehingga hasilnya langsung 0.';
+            } else if ((a > 0 && b > 0) || (a < 0 && b < 0)) {
+              step1 = `Tanda SAMA (${a > 0 ? '+' : '-'} dan ${b > 0 ? '+' : '-'}) → Hasil bertanda POSITIF (+).`;
+            } else {
+              step1 = `Tanda BERBEDA (${a > 0 ? '+' : '-'} dan ${b > 0 ? '+' : '-'}) → Hasil bertanda NEGATIF (-).`;
+            }
+
+            document.getElementById('sim4-steps').innerHTML = `
+              <div class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-sm font-bold text-sky-950">1️⃣ Cek Tanda: ${step1}</div>
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-sm font-bold text-amber-950">2️⃣ Kalikan Angka: ${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(prod)}</div>
+              <div class="bg-emerald-100 border-2 border-emerald-400 rounded-xl p-3 text-center font-display text-xl font-bold text-emerald-950">
+                ${fmt(a)} × ${fmt(b)} = ${prod}
+              </div>
+            `;
+          };
+          document.getElementById('sim4-a').addEventListener('input', updateSim4);
+          document.getElementById('sim4-b').addEventListener('input', updateSim4);
+          updateSim4();
+        } else if (missionId === 5) {
+          // MISI 5: Strategi Masalah Kontekstual
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                <h3 class="font-display font-bold text-lg text-amber-950">📖 Strategi Memecahkan Masalah Sehari-hari</h3>
+                <p class="text-sm sm:text-base font-semibold text-slate-700 mt-1">
+                  Dalam soal cerita, perhatikan kata kunci arah atau perubahan untuk menentukan tanda bilangan bulat:
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4">
+                  <h4 class="font-display font-bold text-emerald-900">🟢 Kata Kunci Positif (+)</h4>
+                  <ul class="list-disc list-inside text-sm font-semibold text-emerald-950 mt-1 space-y-1">
+                    <li>Naik / di atas permukaan laut</li>
+                    <li>Suhu meningkat / memanas</li>
+                    <li>Jawaban benar (+skor) / untung</li>
+                    <li>Maju ke kanan / ke atas</li>
+                  </ul>
+                </div>
+                <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4">
+                  <h4 class="font-display font-bold text-rose-900">🔴 Kata Kunci Negatif (-)</h4>
+                  <ul class="list-disc list-inside text-sm font-semibold text-rose-950 mt-1 space-y-1">
+                    <li>Turun / menyelam di bawah laut</li>
+                    <li>Suhu turun / mendingin</li>
+                    <li>Jawaban salah (-skor) / rugi</li>
+                    <li>Mundur ke kiri / ke bawah</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4">
+                <div class="font-display font-bold text-sky-950">💡 Contoh Singkat</div>
+                <p class="text-sm font-semibold text-sky-900 mt-1">
+                  Suhu es turun 2°C tiap jam selama 4 jam dari 0°C. Karena "turun" = <strong>-2</strong>, maka perubahannya adalah <strong>4 × (-2) = -8°C</strong>.
+                </p>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      /* -------------------------------------------------------------------------
+         STAGE 3: INTERACTIVE ACTIVITIES / QUIZZES FOR MISSIONS 1–5
+         ------------------------------------------------------------------------- */
+      function markMissionActivityComplete() {
+        missionActivityPassed = true;
+        SoundEngine.unlock();
+        const nextBtn = document.getElementById('btn-step-next');
+        if (nextBtn) nextBtn.disabled = false;
+        const hintEl = document.getElementById('mission-step-hint');
+        if (hintEl) hintEl.textContent = '🎉 Semua tantangan selesai! Klik "Lanjut Klaim Kunci"!';
+        showToast('🎉 Hebat! Semua tantangan misi ini berhasil kamu selesaikan!', 'success');
+      }
+
+      function renderMissionActivity(missionId, container) {
+        if (missionId === 1) {
+          renderSimpleQuizActivity(container, [
+            {
+              id: 'm1q1',
+              type: 'mc',
+              prompt: '1. Bentuk perkalian yang tepat dari penjumlahan berulang 4 + 4 + 4 + 4 + 4 adalah ...',
+              options: ['4 × 4 = 16', '5 × 4 = 20', '4 × 6 = 24', '5 × 5 = 25'],
+              answer: '5 × 4 = 20',
+              hint: 'Hitung ada berapa kali angka 4 dijumlahkan! Ada 5 kali angka 4.'
+            },
+            {
+              id: 'm1q2',
+              type: 'input',
+              prompt: '2. Di Pantai Awal ada 6 peti kayu. Setiap peti berisi 7 koin emas. Berapa total koin emas seluruhnya?',
+              answer: 42,
+              hint: 'Kalikan 6 kelompok × 7 koin = 7 + 7 + 7 + 7 + 7 + 7.'
+            },
+            {
+              id: 'm1q3',
+              type: 'mc',
+              prompt: '3. Arti dari perkalian 3 × 8 sebagai penjumlahan berulang adalah ...',
+              options: ['3 + 3 + 3', '8 + 8 + 8', '8 + 3 + 8', '3 + 8'],
+              answer: '8 + 8 + 8',
+              hint: 'Ingat: a × b berarti menjumlahkan b sebanyak a kali.'
+            }
+          ]);
+        } else if (missionId === 2) {
+          // MISI 2: (a) Klasifikasi, (b) Urutkan Bilangan, (c) Kontekstual PG
+          const stateM2 = {
+            cards: [-9, 0, 7, -3, 12, -1],
+            classified: {},
+            selectedCard: null,
+            partADone: false,
+            orderPool: [4, -6, 0, -2, 3],
+            orderChosen: [],
+            partBDone: false,
+            partCDone: false
+          };
+
+          const checkAllM2 = () => {
+            if (stateM2.partADone && stateM2.partBDone && stateM2.partCDone && !missionActivityPassed) {
+              markMissionActivityComplete();
+            }
+          };
+
+          container.innerHTML = `
+            <div class="space-y-5">
+              <!-- Part A: Classification -->
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-display font-bold text-amber-950">A. Klasifikasi Kartu Bilangan</h4>
+                  <span id="m2a-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0/6 Selesai</span>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600">Klik sebuah kartu angka, lalu klik keranjang kategori yang sesuai (Negatif, Nol, atau Positif).</p>
+                <div id="m2a-cards" class="flex flex-wrap gap-2"></div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-cat="neg" class="m2a-bin btn-3d btn-rose py-2.5 rounded-xl text-xs sm:text-sm">🔴 Negatif (&lt;0)</button>
+                  <button type="button" data-cat="zero" class="m2a-bin btn-3d btn-gold py-2.5 rounded-xl text-xs sm:text-sm">🟡 Nol (0)</button>
+                  <button type="button" data-cat="pos" class="m2a-bin btn-3d btn-emerald py-2.5 rounded-xl text-xs sm:text-sm">🟢 Positif (&gt;0)</button>
+                </div>
+                <div id="m2a-fb" class="text-xs sm:text-sm font-bold"></div>
+              </div>
+
+              <!-- Part B: Ordering -->
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-display font-bold text-amber-950">B. Urutkan dari Terkecil ke Terbesar</h4>
+                  <span id="m2b-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Belum</span>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600">Klik angka di bawah secara berurutan dari yang paling kecil (paling kiri di garis bilangan) ke yang paling besar:</p>
+                <div id="m2b-pool" class="flex flex-wrap gap-2"></div>
+                <div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-xl p-3 min-h-[48px] flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-amber-800">Urutanmu:</span>
+                  <div id="m2b-chosen" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" id="m2b-reset" class="btn-3d btn-wood px-3 py-1.5 rounded-xl text-xs">↺ Ulangi</button>
+                  <button type="button" id="m2b-check" class="btn-3d btn-sky px-4 py-1.5 rounded-xl text-xs">✓ Cek Urutan</button>
+                </div>
+                <div id="m2b-fb" class="text-xs sm:text-sm font-bold"></div>
+              </div>
+
+              <!-- Part C: Contextual Question -->
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                <h4 class="font-display font-bold text-amber-950">C. Soal Kontekstual Permukaan Laut</h4>
+                <p class="text-sm font-bold text-slate-800">Sebuah kapal selam berada 15 meter di bawah permukaan laut. Penulisan bilangan bulat yang tepat untuk posisi kapal selam tersebut adalah ...</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="m2c-opts">
+                  ${['15', '-15', '0', '150'].map((opt) => `<button type="button" data-val="${opt}" class="m2c-opt btn-3d bg-amber-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-300 py-2 rounded-xl text-sm">${opt}</button>`).join('')}
+                </div>
+                <div id="m2c-fb" class="text-xs sm:text-sm font-bold"></div>
+              </div>
+            </div>
+          `;
+
+          const renderM2A = () => {
+            const box = document.getElementById('m2a-cards');
+            box.innerHTML = '';
+            stateM2.cards.forEach((num) => {
+              if (stateM2.classified[num]) return;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const isSel = stateM2.selectedCard === num;
+              btn.className = `px-4 py-2 rounded-xl font-display font-bold text-base border-2 transition cursor-pointer ${isSel ? 'bg-amber-400 border-amber-700 text-amber-950 scale-105 shadow' : 'bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100'}`;
+              btn.textContent = num;
+              btn.addEventListener('click', () => {
+                SoundEngine.click();
+                stateM2.selectedCard = num;
+                renderM2A();
+              });
+              box.appendChild(btn);
+            });
+            const count = Object.keys(stateM2.classified).length;
+            document.getElementById('m2a-status').textContent = count === 6 ? '✅ 6/6 Selesai' : `${count}/6 Selesai`;
+            if (count === 6) {
+              stateM2.partADone = true;
+              document.getElementById('m2a-fb').innerHTML = '<span class="text-emerald-700">✅ Semua bilangan berhasil diklasifikasikan dengan tepat!</span>';
+              checkAllM2();
+            }
+          };
+
+          document.querySelectorAll('.m2a-bin').forEach((bin) => {
+            bin.addEventListener('click', () => {
+              if (stateM2.selectedCard === null) {
+                showToast('Pilih salah satu kartu angka terlebih dahulu!', 'warning');
+                return;
+              }
+              const val = stateM2.selectedCard;
+              const cat = bin.dataset.cat;
+              const correctCat = val < 0 ? 'neg' : val === 0 ? 'zero' : 'pos';
+              const fb = document.getElementById('m2a-fb');
+              if (cat === correctCat) {
+                SoundEngine.correct();
+                stateM2.classified[val] = true;
+                stateM2.selectedCard = null;
+                fb.innerHTML = `<span class="text-emerald-700">✅ Tepat! ${val} adalah bilangan ${cat === 'neg' ? 'Negatif' : cat === 'zero' ? 'Nol' : 'Positif'}.</span>`;
+                renderM2A();
+              } else {
+                SoundEngine.wrong();
+                fb.innerHTML = `<span class="text-rose-600">❌ Belum tepat! Petunjuk: ${val < 0 ? 'Bilangan bertanda (-) di kiri nol adalah Negatif.' : val === 0 ? 'Angka 0 adalah titik pusat Nol.' : 'Bilangan lebih dari 0 tanpa tanda (-) adalah Positif.'}</span>`;
+              }
+            });
+          });
+          renderM2A();
+
+          const renderM2B = () => {
+            const poolEl = document.getElementById('m2b-pool');
+            const chosenEl = document.getElementById('m2b-chosen');
+            poolEl.innerHTML = '';
+            chosenEl.innerHTML = '';
+            stateM2.orderPool.forEach((n) => {
+              if (stateM2.orderChosen.includes(n)) return;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-400 font-display font-bold text-sky-950 cursor-pointer';
+              btn.textContent = n;
+              btn.addEventListener('click', () => {
+                if (stateM2.partBDone) return;
+                SoundEngine.click();
+                stateM2.orderChosen.push(n);
+                renderM2B();
+              });
+              poolEl.appendChild(btn);
+            });
+            stateM2.orderChosen.forEach((n) => {
+              const chip = document.createElement('span');
+              chip.className = 'px-3 py-1 rounded-lg bg-amber-400 text-amber-950 font-display font-bold text-sm';
+              chip.textContent = n;
+              chosenEl.appendChild(chip);
+            });
+          };
+          renderM2B();
+
+          document.getElementById('m2b-reset').addEventListener('click', () => {
+            if (stateM2.partBDone) return;
+            SoundEngine.click();
+            stateM2.orderChosen = [];
+            document.getElementById('m2b-fb').innerHTML = '';
+            renderM2B();
+          });
+
+          document.getElementById('m2b-check').addEventListener('click', () => {
+            if (stateM2.orderChosen.length < 5) {
+              SoundEngine.wrong();
+              showToast('Pilih semua 5 angka terlebih dahulu!', 'warning');
+              return;
+            }
+            const expected = [-6, -2, 0, 3, 4];
+            const ok = stateM2.orderChosen.every((v, i) => v === expected[i]);
+            const fb = document.getElementById('m2b-fb');
+            if (ok) {
+              SoundEngine.correct();
+              stateM2.partBDone = true;
+              document.getElementById('m2b-status').textContent = '✅ Benar';
+              fb.innerHTML = '<span class="text-emerald-700">✅ Urutan tepat: -6, -2, 0, 3, 4!</span>';
+              checkAllM2();
+            } else {
+              SoundEngine.wrong();
+              fb.innerHTML = '<span class="text-rose-600">❌ Urutan belum tepat. Petunjuk: Bilangan negatif dengan angka lebih besar (-6) nilainya lebih kecil dari (-2). Klik Ulangi dan coba lagi!</span>';
+            }
+          });
+
+          document.querySelectorAll('.m2c-opt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const fb = document.getElementById('m2c-fb');
+              if (btn.dataset.val === '-15') {
+                SoundEngine.correct();
+                stateM2.partCDone = true;
+                btn.className = 'm2c-opt btn-3d btn-emerald py-2 rounded-xl text-sm';
+                fb.innerHTML = '<span class="text-emerald-700">✅ Benar! Di bawah permukaan laut dinyatakan dengan bilangan negatif (-15).</span>';
+                checkAllM2();
+              } else {
+                SoundEngine.wrong();
+                fb.innerHTML = '<span class="text-rose-600">❌ Belum tepat! Petunjuk: Permukaan laut adalah 0, maka di bawah permukaan laut bertanda negatif (-).</span>';
+              }
+            });
+          });
+        } else if (missionId === 3) {
+          // MISI 3: Pilihan Ganda Interaktif & Tantangan Cepat Aturan Tanda (4 Soal)
+          renderSimpleQuizActivity(container, [
+            {
+              id: 'm3q1',
+              type: 'mc',
+              prompt: '1. Menurut aturan tanda perkalian, bilangan positif (+) dikalikan bilangan negatif (-) akan menghasilkan bilangan bertanda ...',
+              options: ['Positif (+)', 'Negatif (-)', 'Nol (0)', 'Selalu 1'],
+              answer: 'Negatif (-)',
+              hint: 'Ingat: Tanda BERBEDA (+) × (-) menghasilkan NEGATIF (-).'
+            },
+            {
+              id: 'm3q2',
+              type: 'mc',
+              prompt: '2. Tanpa menghitung angkanya, tanda hasil dari (-14) × (-25) adalah ...',
+              options: ['Negatif (-)', 'Positif (+)', 'Nol (0)', 'Tidak tentu'],
+              answer: 'Positif (+)',
+              hint: 'Negatif × Negatif memiliki tanda SAMA, sehingga hasilnya POSITIF (+).'
+            },
+            {
+              id: 'm3q3',
+              type: 'mc',
+              prompt: '3. Manakah perkalian di bawah ini yang hasilnya bertanda NEGATIF (-)?',
+              options: ['(-4) × (-6)', '7 × 3', '(-9) × 5', '(-8) × 0'],
+              answer: '(-9) × 5',
+              hint: 'Cari pasangan bilangan yang memiliki tanda BERBEDA (satu negatif, satu positif).'
+            },
+            {
+              id: 'm3q4',
+              type: 'mc',
+              prompt: '4. Tantangan Cepat! Hasil dari (-19) × 0 adalah ...',
+              options: ['-19', '19', '1', '0'],
+              answer: '0',
+              hint: 'Sifat Nol: Setiap bilangan yang dikalikan 0 hasilnya selalu 0.'
+            }
+          ]);
+        } else if (missionId === 4) {
+          // MISI 4: 4 Soal Isian Jawaban Langsung Perkalian Bilangan Bulat (Positif, Negatif, Nol)
+          renderSimpleQuizActivity(container, [
+            {
+              id: 'm4q1',
+              type: 'input',
+              prompt: '1. Hitunglah hasil dari (-6) × 4 = ...',
+              answer: -24,
+              hint: 'Tanda berbeda (-) × (+) menghasilkan (-). Lalu 6 × 4 = 24.'
+            },
+            {
+              id: 'm4q2',
+              type: 'input',
+              prompt: '2. Hitunglah hasil dari (-7) × (-8) = ...',
+              answer: 56,
+              hint: 'Tanda sama (-) × (-) menghasilkan (+). Lalu 7 × 8 = 56.'
+            },
+            {
+              id: 'm4q3',
+              type: 'input',
+              prompt: '3. Hitunglah hasil dari 12 × 0 = ...',
+              answer: 0,
+              hint: 'Ingat sifat nol: bilangan apa pun dikalikan 0 hasilnya selalu 0.'
+            },
+            {
+              id: 'm4q4',
+              type: 'input',
+              prompt: '4. Tantangan Kuil! Hitunglah (-3) × 4 × (-2) = ...',
+              answer: 24,
+              hint: 'Hitung dari kiri: (-3) × 4 = -12. Kemudian (-12) × (-2) = +24.'
+            }
+          ]);
+        } else if (missionId === 5) {
+          // MISI 5: 3 Tantangan Kontekstual Sehari-hari
+          renderSimpleQuizActivity(container, [
+            {
+              id: 'm5q1',
+              type: 'input',
+              prompt: '1. Seorang penyelam turun 4 meter per menit selama 6 menit dari permukaan laut (0 m). Di posisi berapa meter penyelam tersebut sekarang? (tulis angka saja, pakai tanda minus jika di bawah laut)',
+              answer: -24,
+              hint: 'Turun 4 m/menit = -4. Selama 6 menit → 6 × (-4) = ...'
+            },
+            {
+              id: 'm5q2',
+              type: 'mc',
+              prompt: '2. Suhu ruangan pendingin mula-mula 0°C. Suhu turun 3°C setiap jam selama 5 jam. Berapakah suhu ruangan tersebut sekarang?',
+              options: ['15°C', '-8°C', '-15°C', '-2°C'],
+              answer: '-15°C',
+              hint: 'Turun 3°C tiap jam = -3. Selama 5 jam → 5 × (-3) = -15°C.'
+            },
+            {
+              id: 'm5q3',
+              type: 'input',
+              prompt: '3. Dalam kuis petualangan, jawaban benar mendapat skor +4 dan jawaban salah mendapat skor -2. Jika kamu menjawab 8 soal benar dan 3 soal salah, berapa total skormu?',
+              answer: 26,
+              hint: 'Hitung (8 × 4) + (3 × (-2)) = 32 + (-6) = ...'
+            }
+          ]);
+        }
+      }
+
+      function renderSimpleQuizActivity(container, questions) {
+        const solved = {};
+        container.innerHTML = `
+          <div class="space-y-4">
+            ${questions.map((q) => `
+              <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 space-y-2.5">
+                <div class="font-bold text-sm sm:text-base text-slate-800">${q.prompt}</div>
+                ${q.type === 'mc' ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${q.options.map((opt) => `
+                      <button type="button" data-qid="${q.id}" data-val="${opt}" class="sq-mc btn-3d bg-amber-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-300 py-2 px-3 rounded-xl text-sm">${opt}</button>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" inputmode="numeric" id="input-${q.id}" placeholder="Ketik jawaban angka..." class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl border-2 border-amber-400 font-bold text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    <button type="button" data-qid="${q.id}" class="sq-check btn-3d btn-sky px-4 py-2 rounded-xl text-sm">✓ Cek Jawaban</button>
+                  </div>
+                `}
+                <div id="fb-${q.id}" class="text-xs sm:text-sm font-bold"></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        const checkDone = () => {
+          if (Object.keys(solved).length === questions.length && !missionActivityPassed) {
+            markMissionActivityComplete();
+          }
+        };
+
+        container.querySelectorAll('.sq-mc').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const q = questions.find((x) => x.id === btn.dataset.qid);
+            const fb = document.getElementById(`fb-${q.id}`);
+            if (btn.dataset.val === q.answer) {
+              SoundEngine.correct();
+              solved[q.id] = true;
+              btn.className = 'sq-mc btn-3d btn-emerald py-2 px-3 rounded-xl text-sm';
+              fb.innerHTML = `<span class="text-emerald-700">✅ Benar! Jawabannya adalah ${q.answer}.</span>`;
+              checkDone();
+            } else {
+              SoundEngine.wrong();
+              fb.innerHTML = `<span class="text-rose-600">❌ Belum tepat! Petunjuk: ${q.hint}</span>`;
+            }
+          });
+        });
+
+        container.querySelectorAll('.sq-check').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const q = questions.find((x) => x.id === btn.dataset.qid);
+            const inp = document.getElementById(`input-${q.id}`);
+            const raw = inp.value.trim();
+            const fb = document.getElementById(`fb-${q.id}`);
+            if (raw === '' || isNaN(Number(raw))) {
+              SoundEngine.wrong();
+              fb.innerHTML = '<span class="text-amber-700">⚠️ Masukkan jawaban berupa angka yang valid (contoh: -24 atau 42).</span>';
+              return;
+            }
+            if (Number(raw) === q.answer) {
+              SoundEngine.correct();
+              solved[q.id] = true;
+              inp.disabled = true;
+              inp.classList.add('bg-emerald-50', 'border-emerald-500');
+              fb.innerHTML = `<span class="text-emerald-700">✅ Tepat sekali! Jawabannya adalah ${q.answer}.</span>`;
+              checkDone();
+            } else {
+              SoundEngine.wrong();
+              fb.innerHTML = `<span class="text-rose-600">❌ Belum tepat! Petunjuk: ${q.hint}</span>`;
+            }
+          });
+        });
+      }
+
+      /* =========================================================================
+         8. FINAL EVALUATION ENGINE (8 QUESTIONS + AUTO SCORING & FEEDBACK)
+         ========================================================================= */
+      function openEvaluation() {
+        showScreen('screen-evaluation');
+        World3D.setCameraMode('map');
+        renderEvaluationForm();
+      }
+
+      function renderEvaluationForm() {
+        const body = document.getElementById('eval-body');
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl p-4 text-sm font-bold text-amber-950">
+              🏆 Jawablah seluruh <strong>8 soal Evaluasi Akhir</strong> berikut dengan teliti! Setelah selesai, klik tombol <strong>Kumpulkan & Lihat Skor</strong> untuk mendapatkan pembahasan lengkap dan membuka Peti Harta Karun.
+            </div>
+
+            <form id="eval-form" class="space-y-4">
+              ${EVALUATION_QUESTIONS.map((q, idx) => `
+                <div id="eval-card-${q.id}" class="bg-white border-2 border-amber-300 rounded-2xl p-4 space-y-2.5 transition">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Soal ${idx + 1} • ${q.topic}</span>
+                  </div>
+                  <div class="font-bold text-sm sm:text-base text-slate-800">${q.question}</div>
+                  ${q.type === 'mc' ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${q.options.map((opt) => `
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-amber-200 hover:bg-amber-50 cursor-pointer font-bold text-sm text-slate-800">
+                          <input type="radio" name="eq-${q.id}" value="${opt}" class="w-4 h-4 accent-amber-600" />
+                          <span>${opt}</span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <input type="text" inputmode="numeric" name="eq-${q.id}" placeholder="${q.placeholder}" class="w-full sm:w-72 px-3.5 py-2 rounded-xl border-2 border-amber-400 font-bold text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  `}
+                </div>
+              `).join('')}
+
+              <div class="pt-2 flex justify-center">
+                <button type="submit" class="btn-3d btn-gold px-8 py-3.5 rounded-2xl text-base sm:text-lg pulse-gold">
+                  📝 Kumpulkan & Lihat Skor
+                </button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        document.getElementById('eval-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          evaluateSubmission();
+        });
+      }
+
+      function evaluateSubmission() {
+        const answers = {};
+        let firstMissing = null;
+
+        for (const q of EVALUATION_QUESTIONS) {
+          const card = document.getElementById(`eval-card-${q.id}`);
+          card.classList.remove('border-rose-500', 'bg-rose-50');
+          if (q.type === 'mc') {
+            const checked = document.querySelector(`input[name="eq-${q.id}"]:checked`);
+            if (!checked) {
+              card.classList.add('border-rose-500', 'bg-rose-50');
+              if (!firstMissing) firstMissing = card;
+            } else {
+              answers[q.id] = checked.value;
+            }
+          } else {
+            const inp = document.querySelector(`input[name="eq-${q.id}"]`);
+            const raw = inp ? inp.value.trim() : '';
+            if (raw === '' || isNaN(Number(raw))) {
+              card.classList.add('border-rose-500', 'bg-rose-50');
+              if (!firstMissing) firstMissing = card;
+            } else {
+              answers[q.id] = Number(raw);
+            }
+          }
+        }
+
+        if (firstMissing) {
+          SoundEngine.wrong();
+          showToast('⚠️ Masih ada soal yang kosong atau belum berupa angka valid! Periksa kotak berwarna merah.', 'warning');
+          firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        let correctCount = 0;
+        const details = EVALUATION_QUESTIONS.map((q) => {
+          const userAns = answers[q.id];
+          const isCorrect = q.type === 'mc' ? userAns === q.answer : Number(userAns) === Number(q.answer);
+          if (isCorrect) correctCount++;
+          return { q, userAns, isCorrect };
+        });
+
+        const score = Math.round((correctCount / EVALUATION_QUESTIONS.length) * 100);
+        const passed = score >= 70;
+        const firstTimeBonus = (!appState.evalPassed && passed) ? score * 2 : 0;
+        appState.evalCompleted = true;
+        if (passed) appState.evalPassed = true;
+        appState.evalScore = Math.max(appState.evalScore, score);
+        appState.points += firstTimeBonus;
+        saveState();
+        updateAllHUD();
+
+        if (passed) {
+          SoundEngine.unlock();
+          ConfettiFX.burst(60);
+        } else {
+          SoundEngine.wrong();
+        }
+
+        let recTitle = '';
+        let recDesc = '';
+        let recClass = '';
+        if (score >= 85) {
+          recTitle = '🌟 Lulus Sangat Baik! Penguasaan Materi Luar Biasa!';
+          recDesc = 'Kamu sudah menguasai seluruh konsep bilangan bulat, aturan tanda, dan soal kontekstual perkalian bilangan bulat dengan sangat mantap.';
+          recClass = 'bg-emerald-50 border-emerald-400 text-emerald-950';
+        } else if (score >= 70) {
+          recTitle = '👍 Lulus Baik! Siap Membuka Peti Harta Karun!';
+          recDesc = 'Pemahamanmu sudah memenuhi syarat kelulusan (≥ 70). Pelajari kembali pembahasan soal yang masih salah di bawah agar makin teliti pada tanda (+) dan (-).';
+          recClass = 'bg-sky-50 border-sky-400 text-sky-950';
+        } else {
+          recTitle = '💪 Belum Lulus (Syarat Minimum: 70). Yuk Berlatih Lagi!';
+          recDesc = 'Jangan menyerah! Pelajari kembali pembahasan di bawah, lalu disarankan mengulang Misi 3 (Aturan Tanda) dan Misi 4 (Langkah Perkalian) sebelum mengulang Evaluasi Akhir.';
+          recClass = 'bg-amber-50 border-amber-400 text-amber-950';
+        }
+
+        const body = document.getElementById('eval-body');
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="text-center bg-gradient-to-b from-amber-100 to-yellow-50 border-2 border-amber-400 rounded-2xl p-5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Hasil Evaluasi Akhir</div>
+              <div class="font-display text-5xl font-bold ${passed ? 'text-emerald-800' : 'text-rose-700'} my-1">${score} <span class="text-xl text-amber-700">/ 100</span></div>
+              <div class="font-bold text-sm text-amber-900">Benar ${correctCount} dari ${EVALUATION_QUESTIONS.length} soal • Status: ${passed ? '✅ LULUS' : '❌ BELUM LULUS (Min. 70)'} ${firstTimeBonus > 0 ? `• Bonus +${firstTimeBonus} Poin!` : ''}</div>
+              <div class="mt-4 flex flex-wrap justify-center gap-3">
+                ${passed ? `<button id="btn-open-chest-now" class="btn-3d btn-gold px-6 py-3 rounded-2xl text-base pulse-gold">💎 BUKA PETI HARTA KARUN!</button>` : ''}
+                <button id="btn-retry-eval" class="btn-3d btn-sky px-5 py-3 rounded-2xl text-sm">🔄 Ulangi Evaluasi</button>
+              </div>
+            </div>
+
+            <div class="border-2 rounded-2xl p-4 ${recClass}">
+              <div class="font-display font-bold text-base">${recTitle}</div>
+              <p class="text-sm font-semibold mt-1">${recDesc}</p>
+            </div>
+
+            <div class="space-y-2.5">
+              <h4 class="font-display font-bold text-amber-950 text-base">📋 Pembahasan Detail Jawaban</h4>
+              ${details.map((d, i) => `
+                <div class="p-3.5 rounded-2xl border-2 ${d.isCorrect ? 'bg-emerald-50/80 border-emerald-300' : 'bg-rose-50/80 border-rose-300'}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-bold text-sm text-slate-900">${i + 1}. ${d.q.question}</div>
+                    <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ${d.isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">${d.isCorrect ? '✅ Benar' : '❌ Salah'}</span>
+                  </div>
+                  <div class="mt-1.5 text-xs sm:text-sm font-bold text-slate-700">
+                    Jawabanmu: <span class="${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${d.userAns}</span> • Kunci Jawaban: <span class="text-emerald-800">${d.q.answer}</span>
+                  </div>
+                  <div class="mt-1 text-xs sm:text-sm font-semibold text-slate-600">💡 Pembahasan: ${d.q.explanation}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        body.scrollTop = 0;
+
+        const openChestBtn = document.getElementById('btn-open-chest-now');
+        if (openChestBtn) openChestBtn.addEventListener('click', openTreasureScreen);
+        document.getElementById('btn-retry-eval').addEventListener('click', () => { SoundEngine.click(); renderEvaluationForm(); });
+      }
+
+      /* =========================================================================
+         9. TREASURE FOUND CELEBRATION SCREEN
+         ========================================================================= */
+      function openTreasureScreen() {
+        SoundEngine.click();
+        document.getElementById('treasure-player-name').textContent = appState.playerName || 'Pemburu Muda';
+        document.getElementById('treasure-points').textContent = appState.points;
+        document.getElementById('treasure-score').textContent = `${appState.evalScore}/100`;
+
+        const badgeBox = document.getElementById('treasure-badges');
+        badgeBox.innerHTML = MISSIONS.map((m) => `
+          <span class="inline-flex items-center gap-1.5 bg-amber-100 border-2 border-amber-400 px-3 py-1 rounded-full text-xs sm:text-sm font-display font-bold text-amber-950">
+            <span>${m.badge.icon}</span> ${m.badge.name}
+          </span>
+        `).join('');
+
+        // Tampilkan panel tombol buka peti dulu, peti masih tertutup
+        document.getElementById('treasure-banner').innerHTML = '<span>🗝️</span> PETI HARTA KARUN SIAP DIBUKA! <span>🗝️</span>';
+        document.getElementById('treasure-preopen-panel').classList.remove('hidden');
+        document.getElementById('treasure-celebration-panel').classList.add('hidden');
+
+        showScreen('screen-treasure');
+        World3D.closeChest();
+        World3D.setCameraMode('treasure');
+      }
+
+      function triggerOpenChestAnimation() {
+        SoundEngine.treasure();
+        World3D.openChest();
+        ConfettiFX.burst(110);
+        document.getElementById('treasure-banner').innerHTML = '<span>✨</span> HARTA KARUN DITEMUKAN! <span>✨</span>';
+        document.getElementById('treasure-preopen-panel').classList.add('hidden');
+        document.getElementById('treasure-celebration-panel').classList.remove('hidden');
+      }
+
+      /* =========================================================================
+         10. NAVIGATION & GLOBAL EVENT LISTENERS
+         ========================================================================= */
+      function goToMap() {
+        showScreen('screen-map');
+        World3D.closeChest();
+        World3D.setCameraMode('map');
+        World3D.moveHeroToMission(getNextUnlockedMissionId());
+        updateAllHUD();
+      }
+
+      function bindGlobalEvents() {
+        // Opening Screen
+        document.getElementById('btn-start-adventure').addEventListener('click', () => {
+          SoundEngine.unlock();
+          goToMap();
+        });
+        document.getElementById('btn-open-guide').addEventListener('click', showGuideModal);
+        document.getElementById('btn-open-profile').addEventListener('click', showProfileModal);
+        document.getElementById('btn-mute-opening').addEventListener('click', toggleSound);
+
+        // Map HUD
+        document.getElementById('btn-map-sound').addEventListener('click', toggleSound);
+        document.getElementById('btn-map-guide').addEventListener('click', showGuideModal);
+        document.getElementById('btn-map-profile').addEventListener('click', showProfileModal);
+        document.getElementById('btn-hud-profile').addEventListener('click', showProfileModal);
+        document.getElementById('btn-open-badges').addEventListener('click', showBadgesModal);
+        document.getElementById('btn-map-home').addEventListener('click', () => {
+          SoundEngine.click();
+          showScreen('screen-opening');
+          World3D.setCameraMode('opening');
+        });
+        document.getElementById('btn-open-evaluation').addEventListener('click', () => {
+          SoundEngine.click();
+          openEvaluation();
+        });
+        document.getElementById('btn-goto-treasure').addEventListener('click', openTreasureScreen);
+
+        // Mission Screen Navigation
+        document.getElementById('btn-mission-back').addEventListener('click', () => {
+          SoundEngine.click();
+          goToMap();
+        });
+        document.getElementById('btn-step-prev').addEventListener('click', () => {
+          if (currentMissionStep > 0) {
+            SoundEngine.click();
+            currentMissionStep--;
+            renderMissionStep();
+          }
+        });
+        document.getElementById('btn-step-next').addEventListener('click', () => {
+          if (currentMissionStep === 2 && !missionActivityPassed) {
+            SoundEngine.wrong();
+            showToast('Selesaikan semua tantangan di tahap ini terlebih dahulu!', 'warning');
+            return;
+          }
+          if (currentMissionStep < 3) {
+            SoundEngine.click();
+            currentMissionStep++;
+            renderMissionStep();
+          }
+        });
+
+        document.querySelectorAll('.step-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const targetStep = Number(tab.dataset.step);
+            if (targetStep === 3 && !missionActivityPassed) {
+              SoundEngine.wrong();
+              showToast('Selesaikan dulu Tantangan (Tahap 3) untuk membuka Klaim Kunci!', 'warning');
+              return;
+            }
+            SoundEngine.click();
+            currentMissionStep = targetStep;
+            renderMissionStep();
+          });
+        });
+
+        // Evaluation Back
+        document.getElementById('btn-eval-back').addEventListener('click', () => {
+          SoundEngine.click();
+          goToMap();
+        });
+
+        // Treasure Screen Buttons
+        document.getElementById('btn-unlock-chest-3d').addEventListener('click', triggerOpenChestAnimation);
+        document.getElementById('btn-treasure-back-early').addEventListener('click', () => {
+          SoundEngine.click();
+          goToMap();
+        });
+        document.getElementById('btn-treasure-map').addEventListener('click', () => {
+          SoundEngine.click();
+          goToMap();
+        });
+        document.getElementById('btn-treasure-replay').addEventListener('click', showResetConfirmModal);
+
+        // Modal Close
+        document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+      }
+
+      /* =========================================================================
+         11. BOOTSTRAP ON WINDOW LOAD
+         ========================================================================= */
+      window.onload = function () {
+        try {
+          ConfettiFX.init();
+          World3D.init();
+          bindGlobalEvents();
+          updateAllHUD();
+          World3D.animate();
+        } catch (err) {
+          console.error('Gagal menginisialisasi MPI 3D:', err);
+          showToast('Terjadi kendala saat memuat dunia 3D. Pastikan WebGL aktif di browser Anda.', 'error');
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
